@@ -2,6 +2,7 @@ import { getErrorMessage } from '../../api/client';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { Dialog } from '../../components/ui/Dialog';
+import { useToast } from '../../components/ui/toast';
 import { SLOT_LABELS, UNIT } from '../../constants/readings';
 import type { Reading } from '../../types';
 import { formatDate } from '../../utils/dates';
@@ -14,6 +15,7 @@ interface DeleteReadingDialogProps {
 
 export function DeleteReadingDialog({ reading, onClose }: DeleteReadingDialogProps) {
   const deleteReading = useDeleteReading();
+  const showToast = useToast();
 
   return (
     <Dialog title="Delete this reading?" onClose={onClose}>
@@ -33,7 +35,14 @@ export function DeleteReadingDialog({ reading, onClose }: DeleteReadingDialogPro
           <Button
             variant="danger"
             disabled={deleteReading.isPending}
-            onClick={() => deleteReading.mutate(reading.id, { onSuccess: onClose })}
+            onClick={() =>
+              deleteReading.mutate(reading.id, {
+                onSuccess: () => {
+                  showToast('Reading deleted.');
+                  onClose();
+                },
+              })
+            }
           >
             {deleteReading.isPending ? 'Deleting…' : 'Delete reading'}
           </Button>

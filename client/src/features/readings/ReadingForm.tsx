@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { Field, FieldError } from '../../components/ui/Field';
 import { MIN_DATE, SLOT_LABELS, SLOTS, UNIT, type Slot } from '../../constants/readings';
 import type { Reading, ReadingInput } from '../../types';
+import { SlotIcon } from '../scene/SlotIcon';
 import { validateReading, type ReadingErrors } from '../../utils/validateReading';
 
 interface ReadingFormProps {
@@ -67,7 +68,7 @@ export function ReadingForm({ today, submitLabel, reading, onSubmit }: ReadingFo
           {SLOTS.map((option) => (
             <label
               key={option}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-control px-3 py-2 text-sm leading-tight has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-control px-2 py-1.5 text-sm leading-tight transition-colors duration-200 has-checked:border-primary has-checked:bg-primary has-checked:text-on-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
             >
               <input
                 type="radio"
@@ -77,6 +78,7 @@ export function ReadingForm({ today, submitLabel, reading, onSubmit }: ReadingFo
                 onChange={() => setSlot(option)}
                 className="sr-only"
               />
+              <SlotIcon slot={option} />
               {SLOT_LABELS[option]}
             </label>
           ))}

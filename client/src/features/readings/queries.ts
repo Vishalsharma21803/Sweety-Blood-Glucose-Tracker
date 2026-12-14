@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createReading, deleteReading, getReadings, updateReading } from '../../api/readings';
-import type { ReadingInput } from '../../types';
+import type { ReadingInput, Today } from '../../types';
 
 export function useReadings(page: number) {
   return useQuery({
@@ -10,17 +10,31 @@ export function useReadings(page: number) {
   });
 }
 
-/** Lists and reports both depend on readings, so both are fetched again. */
+/** The list, the reports and the Today page all depend on readings. */
 function useRefreshReadings() {
   const queryClient = useQueryClient();
   return () => {
     void queryClient.invalidateQueries({ queryKey: ['readings'] });
     void queryClient.invalidateQueries({ queryKey: ['reports'] });
+    void queryClient.invalidateQueries({ queryKey: ['today'] });
   };
 }
 
 export function useCreateReading() {
-  return useMutation({ mutationFn: createReading, onSuccess: useRefreshReadings() });
+  const queryClient = useQueryClient();
+  const refreshReadings = useRefreshReadings();
+  return useMutation({
+    mutationFn: createReading,
+    onSuccess: ({ reading }) => {
+      // Fills its place on the Today page at once, without waiting for the refresh.
+      queryClient.setQueriesData<Today>({ queryKey: ['today'] }, (overview) =>
+        overview?.date === reading.date
+          ? { ...overview, readings: [...overview.readings, reading] }
+          : overview,
+      );
+      refreshReadings();
+    },
+  });
 }
 
 export function useUpdateReading(id: number) {

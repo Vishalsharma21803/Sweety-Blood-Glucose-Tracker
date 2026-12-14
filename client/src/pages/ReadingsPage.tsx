@@ -1,8 +1,11 @@
+import { AnimatePresence } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { EmptyState } from '../components/ui/EmptyState';
 import { LoadError } from '../components/ui/LoadError';
 import { Pagination } from '../components/ui/Pagination';
 import { Skeleton } from '../components/ui/Skeleton';
+import { useToast } from '../components/ui/toast';
 import { SLOT_LABELS, UNIT } from '../constants/readings';
 import { useToday } from '../features/auth/session';
 import { DeleteReadingDialog } from '../features/readings/DeleteReadingDialog';
@@ -10,6 +13,7 @@ import { EditReadingDialog } from '../features/readings/EditReadingDialog';
 import { useCreateReading, useReadings } from '../features/readings/queries';
 import { ReadingForm } from '../features/readings/ReadingForm';
 import { ReadingList } from '../features/readings/ReadingList';
+import { SlotTile } from '../features/scene/SlotTile';
 import type { Reading, ReadingInput } from '../types';
 import { formatDate } from '../utils/dates';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -23,7 +27,7 @@ export function ReadingsPage() {
   const createReading = useCreateReading();
   const [editing, setEditing] = useState<Reading>();
   const [deleting, setDeleting] = useState<Reading>();
-  const [savedMessage, setSavedMessage] = useState('');
+  const showToast = useToast();
 
   // Deleting the only reading on the last page leaves that page empty.
   const totalPages = readings.data?.pagination.totalPages;
@@ -35,24 +39,20 @@ export function ReadingsPage() {
   }, [page, lastPage, readings.isPlaceholderData, setSearchParams]);
 
   async function handleCreate(input: ReadingInput) {
-    setSavedMessage('');
     await createReading.mutateAsync(input);
-    setSavedMessage(
+    showToast(
       `Saved: ${SLOT_LABELS[input.slot]}, ${formatDate(input.date)}, ${input.value} ${UNIT}.`,
     );
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[22rem_1fr] lg:gap-14">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-14">
       <section aria-labelledby="add-title">
         <div className="rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-6">
           <h1 id="add-title" className="mb-5 text-2xl">
             Add a reading
           </h1>
           <ReadingForm today={today} submitLabel="Save reading" onSubmit={handleCreate} />
-          <p role="status" className="mt-3 text-sm font-medium text-primary empty:hidden">
-            {savedMessage}
-          </p>
         </div>
       </section>
 
@@ -73,17 +73,16 @@ export function ReadingsPage() {
           <LoadError error={readings.error} onRetry={() => void readings.refetch()} />
         )}
         {readings.data && readings.data.pagination.total === 0 && (
-          <div className="border-y border-line py-10">
-            <p className="font-heading text-lg font-semibold">No readings yet</p>
-            <p className="mt-1 max-w-prose text-muted">
-              Add your first one with the form. You can record up to four a day, one for each time
-              of day.
-            </p>
-          </div>
+          <EmptyState picture={<SlotTile slot="morning" />} title="No readings yet">
+            Add your first one with the form. You can record up to four a day, one for each time of
+            day.
+          </EmptyState>
         )}
         {readings.data && readings.data.readings.length > 0 && (
           <>
             <ReadingList
+              // Only deleting should animate, so another page starts a new list.
+              key={readings.data.pagination.page}
               readings={readings.data.readings}
               onEdit={setEditing}
               onDelete={setDeleting}
@@ -97,10 +96,12 @@ export function ReadingsPage() {
         )}
       </section>
 
-      {editing && <EditReadingDialog reading={editing} onClose={() => setEditing(undefined)} />}
-      {deleting && (
-        <DeleteReadingDialog reading={deleting} onClose={() => setDeleting(undefined)} />
-      )}
+      <AnimatePresence>
+        {editing && <EditReadingDialog reading={editing} onClose={() => setEditing(undefined)} />}
+        {deleting && (
+          <DeleteReadingDialog reading={deleting} onClose={() => setDeleting(undefined)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
