@@ -1,5 +1,7 @@
 import { X } from 'lucide-react';
+import * as m from 'motion/react-m';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { DURATION, EASE_ARRIVE } from '../../constants/motion';
 
 interface DialogProps {
   title: string;
@@ -7,7 +9,10 @@ interface DialogProps {
   children: ReactNode;
 }
 
-/** The browser's own dialog element: it traps focus and closes on Escape. */
+/**
+ * The browser's own dialog element: it traps focus and closes on Escape.
+ * Put it inside AnimatePresence, so it can fade out before it is removed.
+ */
 export function Dialog({ title, onClose, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -19,9 +24,13 @@ export function Dialog({ title, onClose, children }: DialogProps) {
   }, []);
 
   return (
-    <dialog
+    <m.dialog
       ref={ref}
       aria-labelledby={titleId}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, transition: { duration: DURATION.fast } }}
+      transition={{ duration: DURATION.base, ease: EASE_ARRIVE }}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -42,6 +51,6 @@ export function Dialog({ title, onClose, children }: DialogProps) {
         </button>
       </div>
       {children}
-    </dialog>
+    </m.dialog>
   );
 }

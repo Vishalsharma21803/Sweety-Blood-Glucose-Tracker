@@ -8,12 +8,22 @@ const INPUT_CLASS =
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
-  hint?: string;
+  hint?: ReactNode;
   /** Shown inside the right edge of the input, such as a unit. */
   suffix?: ReactNode;
+  /** A button inside the right edge of the input. */
+  action?: ReactNode;
 }
 
-export function Field({ label, error, hint, suffix, className = '', ...props }: FieldProps) {
+export function Field({
+  label,
+  error,
+  hint,
+  suffix,
+  action,
+  className = '',
+  ...props
+}: FieldProps) {
   const id = useId();
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
 
@@ -35,6 +45,7 @@ export function Field({ label, error, hint, suffix, className = '', ...props }: 
             {suffix}
           </span>
         )}
+        {action && <span className="absolute inset-y-0 right-0 flex items-center">{action}</span>}
       </div>
       {hint && (
         <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">

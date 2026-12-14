@@ -6,10 +6,12 @@ import { useLogout, useUser } from '../../features/auth/session';
 import type { Role } from '../../types';
 import { Alert } from '../ui/Alert';
 import { Logo } from './Logo';
+import { AppFooter } from './SiteFooter';
 import { ThemeToggle } from './ThemeToggle';
 
 const NAV_ITEMS: Record<Role, { to: string; label: string }[]> = {
   patient: [
+    { to: ROUTES.today, label: 'Today' },
     { to: ROUTES.readings, label: 'Readings' },
     { to: ROUTES.reports, label: 'Reports' },
     { to: ROUTES.myDoctor, label: 'My doctor' },
@@ -22,7 +24,7 @@ export function AppLayout() {
   const logout = useLogout();
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-canvas focus:p-3"
@@ -36,20 +38,22 @@ export function AppLayout() {
           </Link>
           <nav
             aria-label="Main"
-            className="order-last -mx-2 flex w-full md:order-none md:mx-0 md:w-auto"
+            className="order-last -mx-1.5 flex min-[22.5rem]:-mx-2 w-full md:order-none md:mx-0 md:w-auto"
           >
             {NAV_ITEMS[user.role].map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
-                className="border-b-2 border-transparent px-2 py-3 font-heading font-medium text-muted hover:text-ink aria-[current=page]:border-primary aria-[current=page]:text-ink md:px-3 md:py-5"
+                className="border-b-2 border-transparent px-1.5 py-3 whitespace-nowrap min-[22.5rem]:px-2 font-heading font-medium text-muted hover:text-ink aria-[current=page]:border-primary aria-[current=page]:text-ink md:px-3 md:py-5"
               >
                 {item.label}
               </NavLink>
             ))}
           </nav>
           <div className="ml-auto flex min-w-0 items-center gap-1">
-            <span className="hidden max-w-48 truncate text-muted sm:block">{user.name}</span>
+            <span className="hidden max-w-48 truncate text-muted sm:block md:hidden lg:block">
+              {user.name}
+            </span>
             <ThemeToggle />
             <button
               type="button"
@@ -63,7 +67,7 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <main id="main" className="mx-auto w-full max-w-6xl grow px-4 py-8 sm:px-6 sm:py-10">
         {logout.isError && (
           <div className="mb-6">
             <Alert>You are still logged in. {getErrorMessage(logout.error)}</Alert>
@@ -71,6 +75,7 @@ export function AppLayout() {
         )}
         <Outlet />
       </main>
-    </>
+      <AppFooter />
+    </div>
   );
 }
