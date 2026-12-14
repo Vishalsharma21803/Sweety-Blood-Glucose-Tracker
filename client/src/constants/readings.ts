@@ -14,4 +14,6 @@ export const MIN_GLUCOSE = 40;
 export const MAX_GLUCOSE = 600;
 export const MAX_READINGS_PER_DAY = 4;
 export const UNIT = 'mg/dl';
+/** Also refuses half-typed years such as 0002. */
+export const MIN_DATE = '1900-01-01';
 export const PAGE_SIZE = 20;

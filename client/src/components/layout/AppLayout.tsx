@@ -1,8 +1,10 @@
 import { LogOut } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router';
+import { getErrorMessage } from '../../api/client';
 import { ROUTES } from '../../constants/routes';
 import { useLogout, useUser } from '../../features/auth/session';
 import type { Role } from '../../types';
+import { Alert } from '../ui/Alert';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -62,6 +64,11 @@ export function AppLayout() {
         </div>
       </header>
       <main id="main" className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        {logout.isError && (
+          <div className="mb-6">
+            <Alert>You are still logged in. {getErrorMessage(logout.error)}</Alert>
+          </div>
+        )}
         <Outlet />
       </main>
     </>

@@ -1,5 +1,5 @@
 import { MESSAGES } from '../constants/messages';
-import { MAX_GLUCOSE, MIN_GLUCOSE } from '../constants/readings';
+import { MAX_GLUCOSE, MIN_DATE, MIN_GLUCOSE } from '../constants/readings';
 
 export interface ReadingErrors {
   date?: string;
@@ -11,7 +11,7 @@ export interface ReadingErrors {
 export function validateReading(date: string, value: string, today: string): ReadingErrors {
   const errors: ReadingErrors = {};
 
-  if (!date) errors.date = MESSAGES.dateInvalid;
+  if (date < MIN_DATE) errors.date = MESSAGES.dateInvalid;
   else if (date > today) errors.date = MESSAGES.dateFuture;
 
   const number = Number(value);

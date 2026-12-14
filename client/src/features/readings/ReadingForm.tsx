@@ -3,7 +3,7 @@ import { ApiError, getErrorMessage } from '../../api/client';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { Field, FieldError } from '../../components/ui/Field';
-import { SLOT_LABELS, SLOTS, UNIT, type Slot } from '../../constants/readings';
+import { MIN_DATE, SLOT_LABELS, SLOTS, UNIT, type Slot } from '../../constants/readings';
 import type { Reading, ReadingInput } from '../../types';
 import { validateReading, type ReadingErrors } from '../../utils/validateReading';
 
@@ -18,7 +18,9 @@ interface ReadingFormProps {
 
 export function ReadingForm({ today, submitLabel, reading, onSubmit }: ReadingFormProps) {
   const slotErrorId = useId();
-  const [date, setDate] = useState(reading?.date ?? today);
+  // Empty until the user picks a date, so an untouched form moves to the new day at midnight.
+  const [pickedDate, setPickedDate] = useState(reading?.date);
+  const date = pickedDate ?? today;
   const [slot, setSlot] = useState<Slot>(reading?.slot ?? 'morning');
   const [value, setValue] = useState(reading ? String(reading.value) : '');
   const [errors, setErrors] = useState<ReadingErrors>({});
@@ -52,9 +54,10 @@ export function ReadingForm({ today, submitLabel, reading, onSubmit }: ReadingFo
       <Field
         label="Date"
         type="date"
+        min={MIN_DATE}
         max={today}
         value={date}
-        onChange={(event) => setDate(event.target.value)}
+        onChange={(event) => setPickedDate(event.target.value)}
         error={errors.date}
       />
 

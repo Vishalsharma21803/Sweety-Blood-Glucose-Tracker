@@ -1,7 +1,7 @@
 import { CircleAlert } from 'lucide-react';
 import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 
-export const INPUT_CLASS =
+const INPUT_CLASS =
   'min-h-11 w-full rounded-md border border-control bg-canvas px-3 text-ink ' +
   'aria-invalid:border-danger aria-invalid:outline-danger';
 

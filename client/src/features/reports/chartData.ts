@@ -1,7 +1,7 @@
 import type { Slot } from '../../constants/readings';
 import type { ChartData } from '../../types';
 
-export type ChartDay = { date: string } & Partial<Record<Slot, number>>;
+type ChartDay = { date: string } & Partial<Record<Slot, number>>;
 
 /** One row for every day in the range, so days without readings show as gaps. */
 export function toChartDays({ from, to, readings }: ChartData): ChartDay[] {

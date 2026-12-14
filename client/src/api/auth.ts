@@ -1,7 +1,7 @@
 import type { Session } from '../types';
 import { api, ApiError } from './client';
 
-export interface Credentials {
+interface Credentials {
   email: string;
   password: string;
 }

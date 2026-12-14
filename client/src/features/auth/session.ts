@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { getSession, login, logout, register } from '../../api/auth';
 import type { Session, User } from '../../types';
 import { todayIn } from '../../utils/dates';
@@ -23,9 +24,25 @@ export function useUser(): User {
   return useActiveSession().user;
 }
 
-/** Today's date as the server sees it. */
+const DAY_CHECK_INTERVAL_MS = 30_000;
+
+/** Today's date as the server sees it. Moves on at midnight, also in a tab that stays open. */
 export function useToday(): string {
-  return todayIn(useActiveSession().timezone);
+  const { timezone } = useActiveSession();
+  const [today, setToday] = useState(() => todayIn(timezone));
+
+  useEffect(() => {
+    const update = () => setToday(todayIn(timezone));
+    const timer = setInterval(update, DAY_CHECK_INTERVAL_MS);
+    // Browsers pause timers in background tabs, so also check when the tab is opened again.
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, [timezone]);
+
+  return today;
 }
 
 function useActiveSession(): Session {

@@ -11,7 +11,7 @@ const VARIANTS = {
   quiet: 'text-ink hover:not-disabled:bg-surface',
 } as const;
 
-export type ButtonVariant = keyof typeof VARIANTS;
+type ButtonVariant = keyof typeof VARIANTS;
 
 /** For links that should look like buttons. */
 export function buttonClass(variant: ButtonVariant = 'primary', extra = ''): string {

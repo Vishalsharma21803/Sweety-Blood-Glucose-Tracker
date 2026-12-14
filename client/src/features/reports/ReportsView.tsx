@@ -3,7 +3,7 @@ import { Field } from '../../components/ui/Field';
 import { LoadError } from '../../components/ui/LoadError';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { MESSAGES } from '../../constants/messages';
-import { UNIT } from '../../constants/readings';
+import { MIN_DATE, UNIT } from '../../constants/readings';
 import type { ReportType } from '../../types';
 import { DailyReadings } from './DailyReadings';
 import { useChart, useReport } from './queries';
@@ -25,14 +25,17 @@ interface ReportsViewProps {
 }
 
 export function ReportsView({ basePath, today }: ReportsViewProps) {
-  const [inputDate, setInputDate] = useState(today);
-  const [date, setDate] = useState(today);
+  // Both are empty until the user picks a date. Until then the reports follow today.
+  const [typedDate, setTypedDate] = useState<string>();
+  const [validDate, setValidDate] = useState<string>();
+  const inputDate = typedDate ?? today;
+  const date = validDate ?? today;
   const error = getDateError(inputDate, today);
 
   function handleDateChange(next: string) {
-    setInputDate(next);
+    setTypedDate(next);
     // Keep showing the last valid report while a date is half typed.
-    if (!getDateError(next, today)) setDate(next);
+    if (!getDateError(next, today)) setValidDate(next);
   }
 
   return (
@@ -41,6 +44,7 @@ export function ReportsView({ basePath, today }: ReportsViewProps) {
         <Field
           label="Report date"
           type="date"
+          min={MIN_DATE}
           max={today}
           value={inputDate}
           onChange={(event) => handleDateChange(event.target.value)}
@@ -63,7 +67,7 @@ export function ReportsView({ basePath, today }: ReportsViewProps) {
 }
 
 function getDateError(date: string, today: string): string | undefined {
-  if (!date) return MESSAGES.dateInvalid;
+  if (date < MIN_DATE) return MESSAGES.dateInvalid;
   if (date > today) return MESSAGES.dateFuture;
   return undefined;
 }
