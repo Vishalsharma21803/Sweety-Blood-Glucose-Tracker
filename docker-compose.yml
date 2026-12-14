@@ -1,6 +1,7 @@
 services:
   app:
     build: .
+    restart: on-failure:5
     environment:
       PORT: 3000
       DATABASE_URL: postgres://sweety:sweety@db:5432/sweety
@@ -28,7 +29,9 @@ services:
       - db-data:/var/lib/postgresql/data
       - ./docker/create-test-db.sql:/docker-entrypoint-initdb.d/create-test-db.sql:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U sweety -d sweety']
+      # Over the network on purpose. During its first start PostgreSQL already answers locally
+      # while it is still being set up.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'sweety', '-d', 'sweety']
       interval: 3s
       timeout: 3s
       retries: 20
@@ -38,7 +41,7 @@ services:
     # BullMQ needs noeviction, otherwise Redis could drop queued jobs.
     command: ['redis-server', '--maxmemory-policy', 'noeviction']
     ports:
-      - '127.0.0.1:6379:6379'
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 3s
