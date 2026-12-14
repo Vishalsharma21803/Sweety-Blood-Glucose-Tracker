@@ -16,6 +16,13 @@ import { reportsRoutes } from './modules/reports/reports.routes.ts';
 import { targetRoutes } from './modules/target/target.routes.ts';
 import { todayRoutes } from './modules/today/today.routes.ts';
 
+/**
+ * Render passes each request through three proxies before it reaches the app.
+ * A lower number would give all visitors one shared login limit, and a higher one
+ * would let a visitor fake their address.
+ */
+const RENDER_PROXY_COUNT = 3;
+
 /** Built by `npm run build`. Missing in development, where Vite serves the client. */
 const CLIENT_DIR = path.resolve(import.meta.dirname, '../../client/dist');
 
@@ -24,7 +31,7 @@ export function createApp() {
 
   // HTTPS ends at the host's proxy, so there the visitor's address comes from its header.
   // Without a proxy, visitors could fake that header to get around the rate limit.
-  app.set('trust proxy', env.COOKIE_SECURE ? 1 : false);
+  app.set('trust proxy', env.COOKIE_SECURE ? RENDER_PROXY_COUNT : false);
   app.use(
     helmet({
       contentSecurityPolicy: {
