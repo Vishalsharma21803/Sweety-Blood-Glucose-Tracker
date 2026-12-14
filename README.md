@@ -4,7 +4,7 @@ A web app where a diabetes patient records up to 4 blood glucose readings a day 
 
 **Stack:** React, Vite, Tailwind CSS, Node.js, Express, PostgreSQL, Redis and BullMQ, all in TypeScript.
 
-![Reports page with three reports and a line chart](docs/screenshots/reports.png)
+![Start page with an example day that visitors can change](docs/screenshots/landing.png)
 
 ## Features
 
@@ -23,6 +23,14 @@ A web app where a diabetes patient records up to 4 blood glucose readings a day 
 - Reports cached in Redis and cleared when a reading changes
 - BullMQ job that logs patients with fewer than 4 readings each day
 - Doctor role with read-only access to the reports of patients who chose that doctor
+
+**Beyond the brief**
+
+- A start page with an example day: drag a point or type a number and the figures follow
+- A Today page with the four times of day, the last 7 days and the number of days in a row
+- Doctors can sign up, and patients find them in a searchable list
+- A target range that patients set themselves and see on their chart
+- Light and dark theme, and calm animations that respect the device's reduced motion setting
 
 ## Quick start with Docker
 
@@ -85,7 +93,7 @@ Created by `npm run db:seed`. The login page also has a button for each.
 
 These logins are public, so use them for sample data only. Anyone who shares reports with the demo doctor makes them visible to every visitor.
 
-Running the seed again puts both accounts back to their starting state and does not touch other accounts.
+The seed also adds three sample doctors and four sample patients, so that the lists are not empty. Nobody can log in to those. Running it again puts all of these accounts back to their starting state and does not touch other accounts.
 
 ## Commands
 
@@ -118,7 +126,7 @@ All are listed in `.env.example`.
 server/
   migrations/     SQL files, run in name order
   src/
-    modules/      one folder per feature: auth, readings, reports, doctors, reminders, demo
+    modules/      one folder per feature: auth, readings, reports, today, target, doctors, reminders, demo
     middleware/   login check, role check, rate limit, error handler
     constants/    slots, limits and messages
     types/  schemas/  utils/  config/  db/  redis/  scripts/
@@ -138,17 +146,21 @@ A request passes through **routes → controller → service → repository**. R
 
 All paths start with `/api`. Errors look like `{ "error": { "code", "message", "fields" } }`.
 
-| Method and path                                                    | Who     | Purpose                               |
-| ------------------------------------------------------------------ | ------- | ------------------------------------- |
-| `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`     | Anyone  | Account. Registering also logs you in |
-| `GET /auth/me`                                                     | User    | The current user                      |
-| `GET /readings?page=1&limit=20`                                    | Patient | Own readings, newest first            |
-| `POST /readings`, `PUT /readings/:id`, `DELETE /readings/:id`      | Patient | Change own readings                   |
-| `GET /reports/daily`, `/reports/month-to-date`, `/reports/monthly` | Patient | Reports for `?date=YYYY-MM-DD`        |
-| `GET /reports/chart`                                               | Patient | Readings from the 1st to `?date=`     |
-| `GET`, `PUT`, `DELETE /my-doctor`                                  | Patient | See, choose or remove the doctor      |
-| `GET /doctor/patients`, `GET /doctor/patients/:id`                 | Doctor  | Patients who chose this doctor        |
-| `GET /doctor/patients/:id/reports/...`                             | Doctor  | The same four reports for one patient |
+| Method and path                                                    | Who     | Purpose                                                                                           |
+| ------------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------- |
+| `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`     | Anyone  | Account. Registering also logs you in. Send `role`, `specialty` and `clinic` to register a doctor |
+| `GET /auth/me`                                                     | User    | The current user                                                                                  |
+| `GET /readings?page=1&limit=20`                                    | Patient | Own readings, newest first                                                                        |
+| `POST /readings`, `PUT /readings/:id`, `DELETE /readings/:id`      | Patient | Change own readings                                                                               |
+| `GET /today`                                                       | Patient | Today's readings, the last 7 days and the days in a row                                           |
+| `GET /reports/daily`, `/reports/month-to-date`, `/reports/monthly` | Patient | Reports for `?date=YYYY-MM-DD`                                                                    |
+| `GET /reports/chart`                                               | Patient | Readings from the 1st to `?date=`                                                                 |
+| `GET`, `PUT`, `DELETE /my-target`                                  | Patient | The target range `{ low, high }`                                                                  |
+| `GET /doctors?search=&page=1`                                      | Patient | Find a doctor by name, specialty or clinic                                                        |
+| `GET`, `PUT`, `DELETE /my-doctor`                                  | Patient | See, choose (`{ doctorId }`) or remove the doctor                                                 |
+| `GET /doctor/patients`                                             | Doctor  | Patients who chose this doctor, with their last 7 days                                            |
+| `GET /doctor/patients/:id`                                         | Doctor  | One patient and their target range                                                                |
+| `GET /doctor/patients/:id/reports/...`                             | Doctor  | The same four reports for one patient                                                             |
 
 ## Deployment
 
@@ -170,9 +182,10 @@ On the free plan the app sleeps after 15 minutes without visitors, so the first 
 - **Daily limit:** with 4 slots and one reading per slot, a fifth reading is always a duplicate too. The app checks for a full day first, otherwise the "only 4 readings" message could never appear.
 - **Edits** follow the same rules as new readings, but ignore the reading being edited.
 - **Decimals** such as `120.5` get their own message, "Value must be a whole number."
-- **Doctors** cannot sign up, because anyone could then claim to be one. The seed script creates one. A patient chooses a doctor by email and can stop sharing at any time.
+- **Doctors** can sign up by themselves, and nobody checks their licence. Every doctor is therefore marked "Not verified", and the app asks for confirmation before a patient shares anything. Only logged-in patients see the doctor list, and it never shows email addresses.
+- **Days in a row** counts days with at least one reading. A row that ended yesterday still counts, because today is not over yet.
 - **Reminders** are written to the `reminder_logs` table and the server log at 21:00 India time. No email is sent.
-- **No medical judgement:** the app never labels a reading as high, low or normal.
+- **No medical judgement:** the app never labels a reading as high, low or normal. The target range starts empty, and the app suggests no numbers for it.
 
 ### Decisions worth knowing
 
@@ -187,18 +200,24 @@ On the free plan the app sleeps after 15 minutes without visitors, so the first 
 - Password reset and email verification
 - A timezone for each user
 - Real reminders by email or notification
-- An admin page to approve doctors
+- An admin page that checks and approves doctors
 - Browser tests and a CI pipeline
 - Exporting reports as PDF or CSV
 
 ## Screenshots
 
-| Readings                                                     | Validation                                                      |
-| ------------------------------------------------------------ | --------------------------------------------------------------- |
-| ![Readings page](docs/screenshots/readings.png)              | ![Out of range message](docs/screenshots/validation.png)        |
-| **Duplicate reading**                                        | **Edit**                                                        |
-| ![Duplicate reading message](docs/screenshots/duplicate.png) | ![Edit dialog](docs/screenshots/edit.png)                       |
-| **Empty report**                                             | **Dark theme**                                                  |
-| ![Report without readings](docs/screenshots/empty-day.png)   | ![Reports in the dark theme](docs/screenshots/reports-dark.png) |
-| **Sharing with a doctor**                                    | **Doctor's patients**                                           |
-| ![My doctor page](docs/screenshots/my-doctor.png)            | ![Patient list](docs/screenshots/doctor-patients.png)           |
+| Today                                                                           | Reports                                                           |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| ![Today page with two of four readings saved](docs/screenshots/today.png)       | ![Reports page with a target range](docs/screenshots/reports.png) |
+| **Readings**                                                                    | **Edit**                                                          |
+| ![Readings page](docs/screenshots/readings.png)                                 | ![Edit dialog](docs/screenshots/edit.png)                         |
+| **Validation**                                                                  | **Duplicate reading**                                             |
+| ![Out of range message](docs/screenshots/validation.png)                        | ![Duplicate reading message](docs/screenshots/duplicate.png)      |
+| **Empty report**                                                                | **Dark theme**                                                    |
+| ![Report without readings](docs/screenshots/empty-day.png)                      | ![Reports in the dark theme](docs/screenshots/reports-dark.png)   |
+| **Sharing with a doctor**                                                       | **Doctor's patients**                                             |
+| ![Doctor list](docs/screenshots/my-doctor.png)                                  | ![Patient list](docs/screenshots/doctor-patients.png)             |
+| **Doctor sign-up**                                                              | **Login**                                                         |
+| ![Sign-up form for doctors](docs/screenshots/signup.png)                        | ![Login page](docs/screenshots/login.png)                         |
+| **Phone**                                                                       |                                                                   |
+| <img src="docs/screenshots/mobile.png" alt="Today page on a phone" width="280"> |                                                                   |
