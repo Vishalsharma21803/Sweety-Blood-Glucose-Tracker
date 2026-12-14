@@ -4,10 +4,13 @@ import { ApiError, getErrorMessage } from '../api/client';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
+import { PasswordField } from '../components/ui/PasswordField';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../constants/demo';
 import { ROUTES } from '../constants/routes';
 import { AuthLayout } from '../features/auth/AuthLayout';
 import { useLogin } from '../features/auth/session';
+import { Sky } from '../features/scene/Sky';
+import { StillLife } from '../features/scene/StillLife';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 export function LoginPage() {
@@ -24,7 +27,22 @@ export function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Log in to Sweety">
+    <AuthLayout
+      title="Log in to Sweety"
+      pitch="Good to see you. How did today start?"
+      pictureClass="bg-dawn text-on-light"
+      picture={
+        <div className="relative h-44 lg:h-[52vh]">
+          <Sky slot="morning" />
+          <span className="absolute top-2 right-[12%] size-24 rounded-full bg-[#ffb224] lg:size-44" />
+          <StillLife
+            slot="morning"
+            meterValue={98}
+            className="scene-active absolute bottom-0 left-1/2 w-56 -translate-x-1/2 lg:w-[62%]"
+          />
+        </div>
+      }
+    >
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {login.isError && !hasFieldErrors && <Alert>{getErrorMessage(login.error)}</Alert>}
         <Field
@@ -35,9 +53,7 @@ export function LoginPage() {
           onChange={(event) => setEmail(event.target.value)}
           error={fields.email}
         />
-        <Field
-          label="Password"
-          type="password"
+        <PasswordField
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}

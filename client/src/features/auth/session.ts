@@ -45,7 +45,7 @@ export function useToday(): string {
   return today;
 }
 
-function useActiveSession(): Session {
+export function useActiveSession(): Session {
   const { data } = useSession();
   if (!data) throw new Error('This page needs a logged-in user.');
   return data;

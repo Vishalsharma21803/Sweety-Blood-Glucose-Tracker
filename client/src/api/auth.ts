@@ -1,4 +1,4 @@
-import type { Session } from '../types';
+import type { Role, Session } from '../types';
 import { api, ApiError } from './client';
 
 interface Credentials {
@@ -8,8 +8,15 @@ interface Credentials {
 
 export const login = (input: Credentials) => api<Session>('/auth/login', 'POST', input);
 
-export const register = (input: Credentials & { name: string }) =>
-  api<Session>('/auth/register', 'POST', input);
+export interface RegisterInput extends Credentials {
+  name: string;
+  role: Role;
+  /** Doctors only. */
+  specialty?: string;
+  clinic?: string;
+}
+
+export const register = (input: RegisterInput) => api<Session>('/auth/register', 'POST', input);
 
 export const logout = () => api<void>('/auth/logout', 'POST');
 
