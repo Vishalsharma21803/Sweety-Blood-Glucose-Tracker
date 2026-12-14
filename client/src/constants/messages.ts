@@ -8,6 +8,8 @@ export const MESSAGES = {
   dateInvalid: 'Please enter a valid date.',
   dateFuture: 'Date cannot be in the future.',
   targetOrder: 'The upper number must be higher than the lower one.',
+  demoMissing:
+    'The demo accounts are not set up on this server yet. You can create your own account instead.',
   offline: 'Could not reach the server. Check your connection and try again.',
   unexpected: 'Something went wrong. Please try again.',
 } as const;

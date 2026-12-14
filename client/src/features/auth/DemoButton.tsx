@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { DEMO_PASSWORD, DEMO_PATIENT_EMAIL } from '../../constants/demo';
 import { ROUTES, START_PAGE } from '../../constants/routes';
+import { getLoginError, type LoginPageState } from './loginError';
 import { useLogin } from './session';
 
 /** Opens the app with the public sample patient. */
@@ -19,8 +20,10 @@ export function DemoButton({ className, children }: { className: string; childre
           { email: DEMO_PATIENT_EMAIL, password: DEMO_PASSWORD },
           {
             onSuccess: () => void navigate(START_PAGE.patient),
-            // The login page has the same button and explains what went wrong.
-            onError: () => void navigate(ROUTES.login),
+            onError: (error, used) => {
+              const state: LoginPageState = { demoError: getLoginError(error, used) };
+              void navigate(ROUTES.login, { state });
+            },
           },
         )
       }

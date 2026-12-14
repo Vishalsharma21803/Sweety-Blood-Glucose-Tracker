@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router';
-import { ApiError, getErrorMessage } from '../api/client';
+import { Link, useLocation } from 'react-router';
+import { ApiError } from '../api/client';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
@@ -8,6 +8,7 @@ import { PasswordField } from '../components/ui/PasswordField';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../constants/demo';
 import { ROUTES } from '../constants/routes';
 import { AuthLayout } from '../features/auth/AuthLayout';
+import { getLoginError, type LoginPageState } from '../features/auth/loginError';
 import { useLogin } from '../features/auth/session';
 import { Sky } from '../features/scene/Sky';
 import { StillLife } from '../features/scene/StillLife';
@@ -19,7 +20,11 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const fields = login.error instanceof ApiError ? login.error.fields : {};
-  const hasFieldErrors = Object.keys(fields).length > 0;
+  const { demoError } = (useLocation().state ?? {}) as LoginPageState;
+  let error = login.isIdle ? demoError : undefined;
+  if (login.isError && Object.keys(fields).length === 0) {
+    error = getLoginError(login.error, login.variables);
+  }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -44,7 +49,7 @@ export function LoginPage() {
       }
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
-        {login.isError && !hasFieldErrors && <Alert>{getErrorMessage(login.error)}</Alert>}
+        {error && <Alert>{error}</Alert>}
         <Field
           label="Email"
           type="email"
