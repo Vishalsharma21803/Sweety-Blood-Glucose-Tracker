@@ -1,3 +1,4 @@
+import { AnimatedNumber } from '../../components/ui/AnimatedNumber';
 import { UNIT } from '../../constants/readings';
 import type { Report } from '../../types';
 import { formatRange } from '../../utils/dates';
@@ -11,12 +12,12 @@ export function ReportSummary({ title, report }: ReportSummaryProps) {
   const figures = [
     { label: 'Highest', value: report.highest, unit: UNIT },
     { label: 'Lowest', value: report.lowest, unit: UNIT },
-    { label: 'Average', value: report.average?.toFixed(1), unit: UNIT },
+    { label: 'Average', value: report.average, decimals: 1, unit: UNIT },
     { label: 'Readings', value: report.count },
   ];
 
   return (
-    <section className="grid gap-4 py-5 md:grid-cols-[14rem_1fr] md:items-center md:gap-6">
+    <section className="grid gap-4 py-5 lg:grid-cols-[14rem_1fr] lg:items-center lg:gap-6">
       <div>
         <h2 className="text-lg">{title}</h2>
         <p className="text-muted">{formatRange(report.from, report.to)}</p>
@@ -29,7 +30,9 @@ export function ReportSummary({ title, report }: ReportSummaryProps) {
             <div key={figure.label}>
               <dt className="text-sm text-muted">{figure.label}</dt>
               <dd className="whitespace-nowrap tabular-nums">
-                <span className="font-heading text-2xl font-semibold">{figure.value}</span>
+                <span className="font-heading text-3xl font-bold">
+                  <AnimatedNumber value={figure.value ?? 0} decimals={figure.decimals} />
+                </span>
                 {figure.unit && <span className="ml-1 text-sm text-muted">{figure.unit}</span>}
               </dd>
             </div>

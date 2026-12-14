@@ -1,4 +1,5 @@
 import { SLOT_LABELS, UNIT } from '../../constants/readings';
+import { SlotIcon } from '../scene/SlotIcon';
 import type { Reading } from '../../types';
 import { formatDate } from '../../utils/dates';
 
@@ -25,7 +26,12 @@ export function DailyReadings({ date, readings }: { date: string; readings: Read
           <tbody>
             {readings.map((reading) => (
               <tr key={reading.id} className="border-b border-line">
-                <td className="py-3">{SLOT_LABELS[reading.slot]}</td>
+                <td className="py-2">
+                  <span className="flex items-center gap-3">
+                    <SlotIcon slot={reading.slot} />
+                    {SLOT_LABELS[reading.slot]}
+                  </span>
+                </td>
                 <td className="py-3 text-right font-heading text-lg font-semibold tabular-nums">
                   {reading.value}
                 </td>
