@@ -1,3 +1,4 @@
+import type { Role } from '../../constants/roles.ts';
 import { pool } from '../../db/pool.ts';
 import type { User } from '../../types/user.ts';
 
@@ -5,14 +6,18 @@ interface NewUser {
   name: string;
   email: string;
   passwordHash: string;
+  role: Role;
+  /** Doctors only. */
+  specialty?: string;
+  clinic?: string;
 }
 
-export async function insertPatient(user: NewUser): Promise<User> {
+export async function insertUser(user: NewUser): Promise<User> {
   const { rows } = await pool.query<User>(
-    `INSERT INTO users (name, email, password_hash, role)
-     VALUES ($1, $2, $3, 'patient')
+    `INSERT INTO users (name, email, password_hash, role, specialty, clinic)
+     VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING id, name, email, role`,
-    [user.name, user.email, user.passwordHash],
+    [user.name, user.email, user.passwordHash, user.role, user.specialty, user.clinic],
   );
   return rows[0]!;
 }

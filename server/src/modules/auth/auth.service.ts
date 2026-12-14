@@ -16,10 +16,10 @@ export function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, BCRYPT_ROUNDS);
 }
 
-export async function register({ name, email, password }: RegisterInput): Promise<User> {
+export async function register({ password, ...account }: RegisterInput): Promise<User> {
   const passwordHash = await hashPassword(password);
   try {
-    return await repository.insertPatient({ name, email, passwordHash });
+    return await repository.insertUser({ ...account, passwordHash });
   } catch (error) {
     if (isUniqueViolation(error, 'users_email_key')) {
       throw new AppError(409, 'EMAIL_TAKEN', MESSAGES.emailTaken, { email: MESSAGES.emailTaken });

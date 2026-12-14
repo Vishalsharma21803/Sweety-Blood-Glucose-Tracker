@@ -2,7 +2,6 @@ import { once } from 'node:events';
 import request from 'supertest';
 import { createApp } from '../src/app.ts';
 import { pool } from '../src/db/pool.ts';
-import { hashPassword } from '../src/modules/auth/auth.service.ts';
 import { redis } from '../src/redis/client.ts';
 
 export const app = createApp();
@@ -30,15 +29,17 @@ export async function loginAsNewPatient(email = 'asha@example.com') {
   return Object.assign(client, { userId: response.body.user.id as number });
 }
 
-/** Doctors cannot register, so the account is created directly in the database. */
-export async function loginAsNewDoctor(email = 'doctor@example.com') {
-  const { rows } = await pool.query(
-    `INSERT INTO users (name, email, password_hash, role)
-     VALUES ('Dr. Rao', $1, $2, 'doctor')
-     RETURNING id`,
-    [email, await hashPassword(PASSWORD)],
-  );
+/** Registers a doctor and returns a client that stays logged in as them. */
+export async function loginAsNewDoctor(email = 'doctor@example.com', name = 'Dr. Rao') {
   const client = request.agent(app);
-  await client.post('/api/auth/login').send({ email, password: PASSWORD }).expect(200);
-  return Object.assign(client, { userId: rows[0].id as number });
+  const response = await client.post('/api/auth/register').send({
+    name,
+    email,
+    password: PASSWORD,
+    role: 'doctor',
+    specialty: 'Endocrinology',
+    clinic: 'City Clinic',
+  });
+  if (response.status !== 201) throw new Error(`Register failed: ${response.text}`);
+  return Object.assign(client, { userId: response.body.user.id as number });
 }

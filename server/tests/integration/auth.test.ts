@@ -6,6 +6,7 @@ import { app, clearDatabase, loginAsNewPatient, PASSWORD } from '../helpers.ts';
 beforeEach(clearDatabase);
 
 const newUser = { name: 'Asha', email: 'asha@example.com', password: PASSWORD };
+const newDoctor = { ...newUser, role: 'doctor', specialty: 'Endocrinology', clinic: 'City Clinic' };
 
 describe('register', () => {
   it('creates a patient, logs them in and never returns the password', async () => {
@@ -36,11 +37,32 @@ describe('register', () => {
     expect(response.body.error.fields.email).toBe('An account with this email already exists.');
   });
 
-  it('ignores a role sent by the client', async () => {
+  it('creates a doctor who can open the doctor pages', async () => {
+    const client = request.agent(app);
+    const response = await client.post('/api/auth/register').send(newDoctor);
+    expect(response.status).toBe(201);
+    expect(response.body.user.role).toBe('doctor');
+    expect((await client.get('/api/doctor/patients')).status).toBe(200);
+    expect((await client.get('/api/readings')).status).toBe(403);
+  });
+
+  it('asks doctors for a specialty and a clinic', async () => {
     const response = await request(app)
       .post('/api/auth/register')
-      .send({ ...newUser, role: 'doctor' });
-    expect(response.body.user.role).toBe('patient');
+      .send({ ...newUser, role: 'doctor', clinic: '  ' });
+    expect(response.status).toBe(400);
+    expect(response.body.error.fields).toEqual({
+      specialty: 'Please enter your specialty.',
+      clinic: 'Please enter your clinic.',
+    });
+  });
+
+  it.each(['admin', '', null])('refuses the role %j', async (role) => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ ...newUser, role });
+    expect(response.status).toBe(400);
+    expect(response.body.error.fields.role).toBe('Please choose patient or doctor.');
   });
 
   it.each([
