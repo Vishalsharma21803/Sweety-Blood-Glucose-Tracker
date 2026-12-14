@@ -7,8 +7,10 @@ import { ROUTES } from '../constants/routes';
 import { useToday } from '../features/auth/session';
 import { usePatient } from '../features/doctor/queries';
 import { ReportsView } from '../features/reports/ReportsView';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function PatientPage() {
+  usePageTitle('Patient reports');
   const { patientId = '' } = useParams();
   const today = useToday();
   const patient = usePatient(patientId);

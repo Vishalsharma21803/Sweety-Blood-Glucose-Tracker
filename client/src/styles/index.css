@@ -79,6 +79,10 @@
     @apply font-heading font-semibold text-balance;
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
   button,
   a {
     touch-action: manipulation;

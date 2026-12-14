@@ -6,6 +6,7 @@ import { MAX_READINGS_PER_DAY, SLOT_LABELS, SLOTS } from '../constants/readings'
 import { ROUTES, START_PAGE } from '../constants/routes';
 import { useSession } from '../features/auth/session';
 import { Screenshot } from '../features/landing/Screenshot';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const REPORTS = [
   { name: 'Daily', range: '15 Oct 2026', detail: 'The day you select, with every reading listed.' },
@@ -16,6 +17,7 @@ const REPORTS = [
 const SECTION = 'mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20';
 
 export function LandingPage() {
+  usePageTitle('Blood glucose tracker');
   return (
     <>
       <header className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:px-6">

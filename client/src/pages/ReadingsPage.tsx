@@ -12,8 +12,10 @@ import { ReadingForm } from '../features/readings/ReadingForm';
 import { ReadingList } from '../features/readings/ReadingList';
 import type { Reading, ReadingInput } from '../types';
 import { formatDate } from '../utils/dates';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function ReadingsPage() {
+  usePageTitle('Readings');
   const today = useToday();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Math.max(1, Math.trunc(Number(searchParams.get('page'))) || 1);

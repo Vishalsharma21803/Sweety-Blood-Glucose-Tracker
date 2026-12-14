@@ -1,8 +1,10 @@
 import { Link } from 'react-router';
 import { buttonClass } from '../components/ui/Button';
 import { ROUTES } from '../constants/routes';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function NotFoundPage() {
+  usePageTitle('Page not found');
   return (
     <main className="mx-auto max-w-md px-4 py-20">
       <h1 className="text-3xl">Page not found</h1>

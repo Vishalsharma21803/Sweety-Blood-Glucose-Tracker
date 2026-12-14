@@ -5,8 +5,10 @@ import { LoadError } from '../components/ui/LoadError';
 import { Skeleton } from '../components/ui/Skeleton';
 import { LinkDoctorForm } from '../features/doctor/LinkDoctorForm';
 import { useMyDoctor, useUnlinkDoctor } from '../features/doctor/queries';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function MyDoctorPage() {
+  usePageTitle('My doctor');
   const myDoctor = useMyDoctor();
   const unlinkDoctor = useUnlinkDoctor();
   const doctor = myDoctor.data?.doctor;

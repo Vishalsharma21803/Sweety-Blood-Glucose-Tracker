@@ -7,8 +7,10 @@ import { Field } from '../components/ui/Field';
 import { ROUTES } from '../constants/routes';
 import { AuthLayout } from '../features/auth/AuthLayout';
 import { useRegister } from '../features/auth/session';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function SignupPage() {
+  usePageTitle('Create account');
   const register = useRegister();
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const fields = register.error instanceof ApiError ? register.error.fields : {};

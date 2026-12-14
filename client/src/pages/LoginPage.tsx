@@ -8,8 +8,10 @@ import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../constants/demo';
 import { ROUTES } from '../constants/routes';
 import { AuthLayout } from '../features/auth/AuthLayout';
 import { useLogin } from '../features/auth/session';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function LoginPage() {
+  usePageTitle('Log in');
   const login = useLogin();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

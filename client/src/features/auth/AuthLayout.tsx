@@ -8,7 +8,7 @@ export function AuthLayout({ title, children }: { title: string; children: React
   return (
     <div className="flex min-h-dvh flex-col bg-surface">
       <header className="flex items-center justify-between px-4 py-3 sm:px-6">
-        <Link to={ROUTES.home} aria-label="Sweety home" className="rounded-md">
+        <Link to={ROUTES.home} aria-label="Sweety home" className="rounded-md py-1.5">
           <Logo />
         </Link>
         <ThemeToggle />

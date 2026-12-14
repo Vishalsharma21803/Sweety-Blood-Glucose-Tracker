@@ -6,8 +6,10 @@ import { ROUTES } from '../constants/routes';
 import { useUser } from '../features/auth/session';
 import { usePatients } from '../features/doctor/queries';
 import { formatDate } from '../utils/dates';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function PatientsPage() {
+  usePageTitle('Patients');
   const user = useUser();
   const patients = usePatients();
 
