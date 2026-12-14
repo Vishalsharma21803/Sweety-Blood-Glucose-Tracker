@@ -1,18 +1,31 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import cookieParser from 'cookie-parser';
-import express from 'express';
+import express, { type Express } from 'express';
 import helmet from 'helmet';
+import { env } from './config/env.ts';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
 import { doctorRoutes, myDoctorRoutes } from './modules/doctors/doctors.routes.ts';
 import { readingsRoutes } from './modules/readings/readings.routes.ts';
 import { reportsRoutes } from './modules/reports/reports.routes.ts';
 
+/** Built by `npm run build`. Missing in development, where Vite serves the client. */
+const CLIENT_DIR = path.resolve(import.meta.dirname, '../../client/dist');
+
 export function createApp() {
   const app = express();
 
   // The host's proxy sits in front of the app, so use the visitor's address it reports.
   app.set('trust proxy', 1);
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        // Only ask browsers to switch to HTTPS where the site is served over HTTPS.
+        directives: { upgradeInsecureRequests: env.COOKIE_SECURE ? [] : null },
+      },
+    }),
+  );
   app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
 
@@ -28,7 +41,22 @@ export function createApp() {
   app.use('/api/doctor', doctorRoutes);
 
   app.use('/api', notFoundHandler);
+  if (existsSync(CLIENT_DIR)) serveClient(app);
   app.use(errorHandler);
 
   return app;
+}
+
+function serveClient(app: Express) {
+  // File names in /assets contain a hash of the content, so they can be cached forever.
+  app.use(
+    '/assets',
+    express.static(path.join(CLIENT_DIR, 'assets'), { immutable: true, maxAge: '1y' }),
+    notFoundHandler,
+  );
+  app.use(express.static(CLIENT_DIR));
+  // Any other path is a page that React Router shows, such as /reports.
+  app.get('/{*page}', (_req, res) => {
+    res.sendFile(path.join(CLIENT_DIR, 'index.html'));
+  });
 }

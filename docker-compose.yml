@@ -1,4 +1,21 @@
 services:
+  app:
+    build: .
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://sweety:sweety@db:5432/sweety
+      REDIS_URL: redis://redis:6379/0
+      # For local use only. Set a real secret anywhere else.
+      JWT_SECRET: local-docker-secret-do-not-use-in-production
+      COOKIE_SECURE: 'false'
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   db:
     image: postgres:17
     environment:
