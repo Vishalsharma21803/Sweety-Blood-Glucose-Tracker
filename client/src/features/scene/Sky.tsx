@@ -7,16 +7,17 @@ const HILLS: Record<Slot, { path: string; sky: string; hill: string }> = {
   after_dinner: { path: 'M0 18Q40 34 100 16V40H0Z', sky: 'bg-night', hill: 'var(--night-hill)' },
 };
 
-/** The sky and hills behind one time of day. Fills its parent. */
+/** The sky and hills behind one time of day. Fills its parent, which clips it. */
 export function Sky({ slot }: { slot: Slot }) {
   const { path, sky, hill } = HILLS[slot];
   return (
-    <div aria-hidden className={`absolute inset-0 overflow-hidden ${sky}`}>
+    <div aria-hidden className={`absolute inset-0 ${sky}`}>
       {slot === 'after_dinner' && <Stars className="absolute inset-0 size-full" />}
+      {/* Reaches into the next column, or the sky shows between two hills on some screen widths. */}
       <svg
         viewBox="0 0 100 40"
         preserveAspectRatio="none"
-        className="absolute inset-x-0 bottom-0 h-[34%] w-full"
+        className="absolute -left-px bottom-0 h-[34%] w-[calc(100%+2px)]"
       >
         <path d={path} fill={hill} />
       </svg>
