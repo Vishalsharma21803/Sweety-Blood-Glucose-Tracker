@@ -2,6 +2,9 @@ import { redis } from '../../redis/client.ts';
 
 const CACHE_SECONDS = 10 * 60;
 
+/** Users whose reports could not be cleared, because Redis was down when a reading changed. */
+const waitingToClear = new Set<number>();
+
 const versionKey = (userId: number) => `reports:${userId}:version`;
 
 /**
@@ -14,6 +17,7 @@ const versionKey = (userId: number) => `reports:${userId}:version`;
 export async function cached<T>(userId: number, name: string, load: () => Promise<T>): Promise<T> {
   let key: string;
   try {
+    if (waitingToClear.has(userId)) await raiseVersion(userId);
     const version = (await redis.get(versionKey(userId))) ?? '0';
     key = `reports:${userId}:v${version}:${name}`;
     const hit = await redis.get(key);
@@ -30,8 +34,18 @@ export async function cached<T>(userId: number, name: string, load: () => Promis
 /** Call after any change to a user's readings. */
 export async function clearCachedReports(userId: number): Promise<void> {
   try {
-    await redis.incr(versionKey(userId));
+    await raiseVersion(userId);
   } catch {
-    console.error(`Cached reports of user ${userId} may be outdated for a few minutes.`);
+    console.error(`Reports of user ${userId} will be cleared when Redis is back.`);
+  }
+}
+
+async function raiseVersion(userId: number): Promise<void> {
+  waitingToClear.delete(userId);
+  try {
+    await redis.incr(versionKey(userId));
+  } catch (error) {
+    waitingToClear.add(userId);
+    throw error;
   }
 }

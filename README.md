@@ -43,6 +43,12 @@ docker compose exec app node server/dist/scripts/seed.js
 
 Open http://localhost:3000 and use a [demo account](#demo-accounts).
 
+This uses ports 3000, 5433 (PostgreSQL) and 6379 (Redis) on your machine. If you already run Redis, give this one another port:
+
+```bash
+REDIS_PORT=6380 docker compose up --build -d
+```
+
 ## Run it for development
 
 You need Node.js 24 and Docker (for PostgreSQL and Redis).
@@ -63,6 +69,8 @@ npm run db:seed
 ```
 
 PostgreSQL uses port **5433** on your machine, so it does not clash with one you may already run on 5432. To use your own PostgreSQL and Redis instead, create an empty database and change `DATABASE_URL` and `REDIS_URL` in `.env`.
+
+Redis uses port 6379. If that is taken, start it with `REDIS_PORT=6380 docker compose up -d db redis`, and change 6379 to 6380 in `REDIS_URL` and `TEST_REDIS_URL` in `.env`.
 
 ### 3. Run the server and client
 
@@ -192,7 +200,7 @@ On the free plan the app sleeps after 15 minutes without visitors, so the first 
 - A database constraint on user, date and slot backs up the checks in code, so two requests sent at the same moment cannot both save.
 - The login token is in an `httpOnly` cookie, which page scripts cannot read. Logging out removes the cookie, but a copied token would stay valid until it expires after 7 days.
 - Another user's reading returns 404 and not 403, so its existence is not revealed.
-- If Redis is down, reports come straight from PostgreSQL.
+- If Redis is down, reports come straight from PostgreSQL. Reports of users who changed a reading in the meantime are cleared once Redis is back.
 - The reminder job also runs at startup and covers the last 7 days, so days when the app was asleep are still logged.
 
 ### With more time

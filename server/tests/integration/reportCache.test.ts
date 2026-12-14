@@ -60,7 +60,7 @@ describe('report cache', () => {
 
 describe('without Redis', () => {
   afterEach(async () => {
-    await redis.connect();
+    if (redis.status === 'end') await redis.connect();
     await redisReady();
   });
 
@@ -71,6 +71,19 @@ describe('without Redis', () => {
       .post('/api/readings')
       .send({ date: DATE, slot: 'after_lunch', value: 150 });
     expect(saved.status).toBe(201);
+    expect(await getCount()).toBe(2);
+  });
+
+  it('does not bring back an old report when Redis returns', async () => {
+    expect(await getCount()).toBe(1);
+    redis.disconnect();
+    await client.post('/api/readings').send({ date: DATE, slot: 'after_lunch', value: 150 });
+    await redis.connect();
+    await redisReady();
+    expect(await getCount()).toBe(2);
+
+    // From here on the cache works as before.
+    await insertDirectly();
     expect(await getCount()).toBe(2);
   });
 });
