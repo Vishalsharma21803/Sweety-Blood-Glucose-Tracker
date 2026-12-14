@@ -1,14 +1,9 @@
 import { Navigate, Outlet } from 'react-router';
 import { LoadError } from '../../components/ui/LoadError';
 import { Skeleton } from '../../components/ui/Skeleton';
-import { ROUTES } from '../../constants/routes';
+import { ROUTES, START_PAGE } from '../../constants/routes';
 import type { Role } from '../../types';
 import { useSession } from './session';
-
-const HOME_BY_ROLE: Record<Role, string> = {
-  patient: ROUTES.readings,
-  doctor: ROUTES.home,
-};
 
 /** Shows the page only to the given role. Others go to their own start page. */
 export function RequireRole({ role }: { role: Role }) {
@@ -24,7 +19,7 @@ export function RequireRole({ role }: { role: Role }) {
   }
   if (!session.data) return <Navigate to={ROUTES.login} replace />;
   if (session.data.user.role !== role) {
-    return <Navigate to={HOME_BY_ROLE[session.data.user.role]} replace />;
+    return <Navigate to={START_PAGE[session.data.user.role]} replace />;
   }
   return <Outlet />;
 }
@@ -33,7 +28,7 @@ export function RequireRole({ role }: { role: Role }) {
 export function GuestOnly() {
   const session = useSession();
   if (session.isPending) return <PageSkeleton />;
-  if (session.data) return <Navigate to={HOME_BY_ROLE[session.data.user.role]} replace />;
+  if (session.data) return <Navigate to={START_PAGE[session.data.user.role]} replace />;
   return <Outlet />;
 }
 

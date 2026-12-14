@@ -54,8 +54,10 @@ export function ReportsView({ basePath, today }: ReportsViewProps) {
         ))}
       </div>
 
-      <DailySection basePath={basePath} date={date} />
-      <ChartSection basePath={basePath} date={date} />
+      <div className="grid gap-10 lg:grid-cols-[17rem_1fr] lg:gap-14">
+        <DailySection basePath={basePath} date={date} />
+        <ChartSection basePath={basePath} date={date} />
+      </div>
     </div>
   );
 }
@@ -92,14 +94,14 @@ function ReportSection({
 function DailySection({ basePath, date }: SectionProps) {
   const { data } = useReport(basePath, 'daily', date);
   // Loading and errors are already shown by the daily summary above.
-  if (!data?.readings) return null;
+  if (!data?.readings) return <div />;
   return <DailyReadings date={data.from} readings={data.readings} />;
 }
 
 function ChartSection({ basePath, date }: SectionProps) {
   const chart = useChart(basePath, date);
   return (
-    <section>
+    <section className="min-w-0">
       <h2 className="text-xl">Readings over the month</h2>
       <p className="mb-4 text-muted">From the 1st to the selected date, in {UNIT}.</p>
       {chart.isPending && <Skeleton className="h-90" />}

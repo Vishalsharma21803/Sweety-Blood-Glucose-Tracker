@@ -10,8 +10,9 @@ const NAV_ITEMS: Record<Role, { to: string; label: string }[]> = {
   patient: [
     { to: ROUTES.readings, label: 'Readings' },
     { to: ROUTES.reports, label: 'Reports' },
+    { to: ROUTES.myDoctor, label: 'My doctor' },
   ],
-  doctor: [],
+  doctor: [{ to: ROUTES.patients, label: 'Patients' }],
 };
 
 export function AppLayout() {

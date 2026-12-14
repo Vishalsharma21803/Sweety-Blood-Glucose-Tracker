@@ -12,5 +12,6 @@ export const SLOT_LABELS: Record<Slot, string> = {
 
 export const MIN_GLUCOSE = 40;
 export const MAX_GLUCOSE = 600;
+export const MAX_READINGS_PER_DAY = 4;
 export const UNIT = 'mg/dl';
 export const PAGE_SIZE = 20;

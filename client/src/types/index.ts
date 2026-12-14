@@ -48,3 +48,15 @@ export interface ChartData {
   to: string;
   readings: Reading[];
 }
+
+export interface Doctor {
+  name: string;
+  email: string;
+}
+
+export interface Patient {
+  id: number;
+  name: string;
+  email: string;
+  lastReadingDate: string | null;
+}
