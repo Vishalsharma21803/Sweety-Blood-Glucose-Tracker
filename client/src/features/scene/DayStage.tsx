@@ -32,7 +32,7 @@ interface DayStageProps {
   scale?: StageScale;
   /** Plays the day: the line is drawn up to the active slot only. Leave out for a finished day. */
   story?: { isMoonset: boolean };
-  /** Marks the highest and lowest point and draws the average. */
+  /** Labels the highest and lowest point and the average. */
   figures?: Figures;
   onActivate?: (index: number) => void;
   /** Makes the points sliders. Called with whole numbers. */
@@ -189,7 +189,7 @@ export function DayStage({
           isMoonset ? 'opacity-0' : ''
         }`}
       >
-        <AverageLine figures={figures} values={values} geometry={geometry} />
+        <AverageLabel figures={figures} top={geometry.yOfValue(scale.lowest)} />
 
         <svg aria-hidden className="absolute inset-0 size-full" fill="none">
           <m.path
@@ -254,41 +254,28 @@ function getTag(index: number, values: (number | null)[], figures: Figures) {
   return undefined;
 }
 
-interface AverageLineProps {
+interface AverageLabelProps {
   figures?: Figures;
-  values: (number | null)[];
-  geometry: ReturnType<typeof getStageGeometry>;
+  /** The lowest place a point can have. The label is below it, so no point can cover it. */
+  top: number;
 }
 
-/** A dashed line across the day. Its label keeps clear of the line between the readings. */
-function AverageLine({ figures, values, geometry }: AverageLineProps) {
+function AverageLabel({ figures, top }: AverageLabelProps) {
   // Stays in place while it fades out.
   const [shown, setShown] = useState(figures);
   if (figures && figures !== shown) setShown(figures);
   if (!shown) return null;
 
-  const y = geometry.yOfValue(shown.average);
-  const middle = [values[1], values[2]].map((value) => geometry.yOfValue(value ?? shown.average));
-  const isBelow = (middle[0]! + middle[1]!) / 2 <= y;
-
   return (
-    <div
+    <span
       aria-hidden
-      className={`absolute inset-x-0 transition-opacity duration-400 ${figures ? '' : 'opacity-0'}`}
-      style={{ top: y }}
+      style={{ top }}
+      className={`absolute left-1/2 mt-2 -translate-x-1/2 rounded-lg bg-[#0f172a] px-2 py-1.5 font-heading text-xs leading-none font-semibold whitespace-nowrap text-white tabular-nums transition-opacity duration-400 sm:px-3 sm:text-sm ${
+        figures ? '' : 'opacity-0'
+      }`}
     >
-      <svg className="absolute inset-x-0 -top-px h-0.5 w-full" preserveAspectRatio="none">
-        <line x2="100%" y1="1" y2="1" stroke="#0f172a" strokeWidth="2" />
-        <line x2="100%" y1="1" y2="1" stroke="#fff" strokeWidth="2" strokeDasharray="8 8" />
-      </svg>
-      <span
-        className={`absolute left-1/2 -translate-x-1/2 rounded-lg bg-[#0f172a] px-2 py-1.5 font-heading text-xs leading-none font-semibold whitespace-nowrap text-white tabular-nums sm:px-3 sm:text-sm ${
-          isBelow ? 'top-2' : 'bottom-2'
-        }`}
-      >
-        Average {shown.average.toFixed(1)}
-      </span>
-    </div>
+      Average {shown.average.toFixed(1)}
+    </span>
   );
 }
 
