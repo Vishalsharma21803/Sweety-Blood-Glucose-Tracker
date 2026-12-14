@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.ts';
+import { authRoutes } from './modules/auth/auth.routes.ts';
 
 export function createApp() {
   const app = express();
@@ -16,6 +17,8 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+
+  app.use('/api/auth', authRoutes);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);
