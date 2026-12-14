@@ -1,20 +1,22 @@
 import { Link } from 'react-router';
 import { Logo } from '../components/layout/Logo';
+import { SiteFooter } from '../components/layout/SiteFooter';
 import { ThemeToggle } from '../components/layout/ThemeToggle';
-import { buttonClass } from '../components/ui/Button';
-import { MAX_READINGS_PER_DAY, SLOT_LABELS, SLOTS } from '../constants/readings';
-import { ROUTES, START_PAGE } from '../constants/routes';
+import { buttonClass, type ButtonVariant } from '../components/ui/Button';
+import { DOCTOR_SIGNUP, HOME_SECTIONS, ROUTES, START_PAGE } from '../constants/routes';
+import { DemoButton } from '../features/auth/DemoButton';
 import { useSession } from '../features/auth/session';
-import { Screenshot } from '../features/landing/Screenshot';
+import { DayDemo } from '../features/landing/DayDemo';
+import { HowItWorks } from '../features/landing/HowItWorks';
+import { Questions } from '../features/landing/Questions';
+import { ReportPreview } from '../features/landing/ReportPreview';
+import { SharingScene } from '../features/scene/People';
+import { Stars } from '../features/scene/Sky';
+import { StillLife } from '../features/scene/StillLife';
 import { usePageTitle } from '../hooks/usePageTitle';
 
-const REPORTS = [
-  { name: 'Daily', range: '15 Oct 2026', detail: 'The day you select, with every reading listed.' },
-  { name: 'Month to date', range: '1 Oct – 15 Oct 2026', detail: 'From the 1st to that day.' },
-  { name: 'Monthly', range: '1 Sep – 30 Sep 2026', detail: 'The whole month before.' },
-];
-
-const SECTION = 'mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20';
+const SECTION = 'mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24';
+const HEADING = 'text-3xl leading-tight font-extrabold tracking-tight sm:text-5xl';
 
 export function LandingPage() {
   usePageTitle('Blood glucose tracker');
@@ -22,6 +24,13 @@ export function LandingPage() {
     <>
       <header className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:px-6">
         <Logo />
+        <nav aria-label="Main" className="ml-8 hidden gap-1 lg:flex">
+          {HOME_SECTIONS.map(({ id, label }) => (
+            <Link key={id} to={`#${id}`} className={buttonClass('quiet', 'font-medium!')}>
+              {label}
+            </Link>
+          ))}
+        </nav>
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           <HeaderAction />
@@ -29,88 +38,87 @@ export function LandingPage() {
       </header>
 
       <main>
-        <section className="mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-20">
-          <h1 className="max-w-3xl text-4xl leading-tight font-bold sm:text-6xl sm:leading-[1.05]">
-            Know your blood glucose, day by day.
+        <section className="mx-auto grid max-w-6xl gap-5 px-4 pt-5 pb-8 sm:px-6 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-14">
+          <h1 className="text-[clamp(2.6rem,5.1vw,4.6rem)] leading-[1.02] font-extrabold tracking-[-0.032em]">
+            See your whole day in four readings.
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-muted">
-            Record up to {MAX_READINGS_PER_DAY} readings a day. Sweety works out your highest,
-            lowest and average for the day and the month.
-          </p>
-          <MainActions />
-          <div className="mt-12">
-            <Screenshot
-              name="reports"
-              alt="Sweety's reports page: daily, month-to-date and monthly figures above a line chart of the month."
-            />
+          <div>
+            <p className="max-w-prose text-lg text-muted">
+              Add your blood glucose when you wake up and after each meal. Sweety works out the
+              highest, lowest and average, for today and for the month.
+            </p>
+            <MainActions />
           </div>
         </section>
 
-        <section className="bg-surface">
+        <DayDemo />
+
+        <section id="how-it-works" className="bg-dawn text-on-light">
           <div className={SECTION}>
-            <h2 className="text-3xl">Four times a day, one reading each</h2>
-            <p className="mt-3 max-w-prose text-muted">
-              There is one place for each time of day. If you miss one, simply leave it empty.
-            </p>
-            <ol className="mt-8 grid border-t-2 border-primary sm:grid-cols-4">
-              {SLOTS.map((slot) => (
-                <li
-                  key={slot}
-                  className="border-b border-line py-4 sm:border-b-0 sm:border-l sm:px-5 sm:first:border-l-0 sm:first:pl-0"
-                >
-                  <h3 className="text-lg">{SLOT_LABELS[slot]}</h3>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-6 max-w-prose text-muted">
-              Typed a wrong number? Sweety checks each value as you save it, and you can edit or
-              delete any reading later.
-            </p>
+            <h2 className={HEADING}>Write it down once, use it all month</h2>
+            <HowItWorks />
           </div>
         </section>
 
-        <section className={SECTION}>
-          <h2 className="text-3xl">Pick a date, get three reports</h2>
-          <p className="mt-3 max-w-prose text-muted">
-            Each one shows your highest, lowest and average reading, and how many there were. This
-            is what you get for 15 October 2026:
-          </p>
-          <dl className="mt-8 divide-y divide-line border-y border-line">
-            {REPORTS.map((report) => (
-              <div key={report.name} className="py-4 sm:grid sm:grid-cols-3 sm:gap-6">
-                <dt className="font-heading text-lg font-semibold">{report.name}</dt>
-                <dd className="font-medium">{report.range}</dd>
-                <dd className="text-muted">{report.detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section className="bg-surface">
-          <div className={`${SECTION} grid gap-10 lg:grid-cols-[2fr_3fr] lg:items-center`}>
+        <section id="reports" className="bg-day text-on-light">
+          <div
+            className={`${SECTION} grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-14`}
+          >
             <div>
-              <h2 className="text-3xl">Let your doctor see the same picture</h2>
-              <p className="mt-3 text-muted">
-                Enter your doctor's email to share your reports. They can read them but never change
-                them. Stop sharing whenever you want, and their access ends at once.
+              <h2 className={HEADING}>Pick a date, get three reports</h2>
+              <p className="mt-4 max-w-prose text-lg">
+                Every reading you save goes straight into your day, your month so far and the month
+                before. Switch between them to see how 15 October looks.
               </p>
             </div>
-            <Screenshot name="doctor" alt="A doctor's view of one patient's reports in Sweety." />
+            <ReportPreview />
           </div>
         </section>
 
-        <section className={SECTION}>
-          <h2 className="text-3xl">Start with today's reading</h2>
-          <MainActions />
+        <section
+          id="for-doctors"
+          data-tone="dark"
+          className="overflow-hidden bg-noon-deep text-on-dark"
+        >
+          <div className="mx-auto grid max-w-6xl gap-x-14 px-4 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-2">
+            <div className="pb-10 lg:pb-24">
+              <h2 className={HEADING}>You and your doctor, looking at the same chart</h2>
+              <p className="mt-4 max-w-prose text-lg">
+                Patients choose one doctor and can stop sharing at any time. Doctors see everyone
+                who chose them in one list, with the last seven days and who has not added a reading
+                today.
+              </p>
+              <Link to={DOCTOR_SIGNUP} className={buttonClass('onDark', 'mt-7')}>
+                Create a doctor account
+              </Link>
+            </div>
+            <SharingScene className="w-full self-end" />
+          </div>
+        </section>
+
+        <section id="questions">
+          <div className={`${SECTION} grid gap-8 lg:grid-cols-[1fr_1.5fr] lg:gap-14`}>
+            <h2 className={HEADING}>Questions people ask first</h2>
+            <Questions />
+          </div>
+        </section>
+
+        <section data-tone="dark" className="relative overflow-hidden bg-night text-on-dark">
+          <div className="relative mx-auto grid max-w-6xl gap-x-14 px-4 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+            <div className="pb-12 lg:pb-24">
+              <h2 className={HEADING}>Tomorrow morning, start with one number.</h2>
+              <MainActions onDark />
+            </div>
+            <div className="relative mx-auto w-72 pt-24 lg:w-96 lg:pt-0">
+              <Stars className="absolute inset-x-0 bottom-0 h-72 w-full lg:h-105" />
+              <StillLife slot="after_dinner" className="scene-active relative w-full" />
+            </div>
+          </div>
+          <div className="relative h-2.5 bg-night-hill" />
         </section>
       </main>
 
-      <footer className="border-t border-line">
-        <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted sm:px-6">
-          Sweety records and summarises your readings. It does not give medical advice. Talk to your
-          doctor about your results.
-        </p>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
@@ -125,22 +133,24 @@ function HeaderAction() {
   );
 }
 
-function MainActions() {
+function MainActions({ onDark = false }: { onDark?: boolean }) {
   const { data: session } = useSession();
+  const main: ButtonVariant = onDark ? 'onDark' : 'primary';
+
   return (
-    <div className="mt-7 flex flex-wrap gap-3">
+    <div className="mt-6 flex flex-wrap gap-3">
       {session ? (
-        <Link to={START_PAGE[session.user.role]} className={buttonClass()}>
+        <Link to={START_PAGE[session.user.role]} className={buttonClass(main)}>
           Open app
         </Link>
       ) : (
         <>
-          <Link to={ROUTES.signup} className={buttonClass()}>
+          <Link to={ROUTES.signup} className={buttonClass(main)}>
             Create an account
           </Link>
-          <Link to={ROUTES.login} className={buttonClass('secondary')}>
+          <DemoButton className={buttonClass(onDark ? 'outlineOnDark' : 'secondary')}>
             Try the demo
-          </Link>
+          </DemoButton>
         </>
       )}
     </div>
