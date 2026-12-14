@@ -1,0 +1,38 @@
+import {
+  MAX_GLUCOSE,
+  MAX_READINGS_PER_DAY,
+  MIN_GLUCOSE,
+  SLOT_LABELS,
+  type Slot,
+} from './readings.ts';
+
+export const MESSAGES = {
+  valueRequired: 'Please enter a glucose value.',
+  valueWhole: 'Value must be a whole number.',
+  valueRange: `Value must be between ${MIN_GLUCOSE} and ${MAX_GLUCOSE} mg/dl.`,
+  dayFull: `You can add only ${MAX_READINGS_PER_DAY} readings per day.`,
+  dateFuture: 'Date cannot be in the future.',
+  dateInvalid: 'Please enter a valid date.',
+  slotInvalid: 'Please choose a time slot.',
+  readingNotFound: 'Reading not found.',
+  nameRequired: 'Please enter your name.',
+  nameTooLong: 'Name must be 100 characters or fewer.',
+  emailInvalid: 'Please enter a valid email address.',
+  emailTaken: 'An account with this email already exists.',
+  passwordRequired: 'Please enter your password.',
+  passwordTooShort: 'Password must be at least 8 characters.',
+  passwordTooLong: 'Password is too long.',
+  loginFailed: 'Invalid email or password.',
+  notLoggedIn: 'Please log in to continue.',
+  notAllowed: 'You do not have access to this.',
+  tooManyAttempts: 'Too many attempts. Please try again in a few minutes.',
+  notFound: 'Not found.',
+  badRequest: 'The request could not be read.',
+  serverError: 'Something went wrong. Please try again.',
+} as const;
+
+export function slotTakenMessage(slot: Slot): string {
+  const label = SLOT_LABELS[slot];
+  const article = /^[aeiou]/i.test(label) ? 'an' : 'a';
+  return `You already have ${article} ${label} reading for this date.`;
+}

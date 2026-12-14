@@ -1,0 +1,24 @@
+import cookieParser from 'cookie-parser';
+import express from 'express';
+import helmet from 'helmet';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.ts';
+
+export function createApp() {
+  const app = express();
+
+  // The host's proxy sits in front of the app, so use the visitor's address it reports.
+  app.set('trust proxy', 1);
+  app.use(helmet());
+  app.use(express.json({ limit: '10kb' }));
+  app.use(cookieParser());
+
+  // Does not touch the database, so uptime checks let a sleeping database sleep.
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+
+  app.use('/api', notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
