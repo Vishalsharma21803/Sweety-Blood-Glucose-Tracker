@@ -15,6 +15,13 @@ export function todayIn(timeZone: string, now: Date = new Date()): string {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
+/** The hour of the day, 0 to 23, in the given timezone. */
+export function hourIn(timeZone: string, now: Date = new Date()): number {
+  return Number(
+    new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', hourCycle: 'h23' }).format(now),
+  );
+}
+
 /** False for text in the wrong format and for impossible dates such as 2026-02-30. */
 export function isRealDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;

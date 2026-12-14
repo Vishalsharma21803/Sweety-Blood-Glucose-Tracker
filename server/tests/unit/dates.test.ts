@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, isRealDate, startOfMonth, todayIn } from '../../src/utils/dates.ts';
+import { addDays, hourIn, isRealDate, startOfMonth, todayIn } from '../../src/utils/dates.ts';
 
 describe('todayIn', () => {
   it('changes day at midnight in the given timezone, not at midnight UTC', () => {
     expect(todayIn('Asia/Kolkata', new Date('2026-10-14T18:29:59Z'))).toBe('2026-10-14');
     expect(todayIn('Asia/Kolkata', new Date('2026-10-14T18:30:00Z'))).toBe('2026-10-15');
+  });
+});
+
+describe('hourIn', () => {
+  it('uses a 24-hour clock where midnight is 0', () => {
+    expect(hourIn('Asia/Kolkata', new Date('2026-10-15T15:30:00Z'))).toBe(21);
+    expect(hourIn('Asia/Kolkata', new Date('2026-10-14T18:30:00Z'))).toBe(0);
   });
 });
 

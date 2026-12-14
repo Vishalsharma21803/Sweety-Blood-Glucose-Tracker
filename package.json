@@ -17,6 +17,7 @@
     "start": "npm run start -w server",
     "db:migrate": "npm run db:migrate -w server",
     "db:seed": "npm run db:seed -w server",
+    "reminders:run": "npm run reminders:run -w server",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
