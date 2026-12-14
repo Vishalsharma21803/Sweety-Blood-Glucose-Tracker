@@ -1,0 +1,107 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+  --canvas: #ffffff;
+  --surface: #f6f8f9;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --control: #64748b;
+  --primary: #0f766e;
+  --primary-strong: #115e59;
+  --on-primary: #ffffff;
+  --danger: #b91c1c;
+  --danger-strong: #991b1b;
+  --on-danger: #ffffff;
+
+  /* Chart lines. Checked for contrast and colour blindness on the canvas. */
+  --slot-morning: #12a594;
+  --slot-breakfast: #ea580c;
+  --slot-lunch: #1d4ed8;
+  --slot-dinner: #9d174d;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #0b1214;
+  --surface: #141d20;
+  --ink: #f1f5f9;
+  --muted: #a8b5bd;
+  --line: #26343a;
+  --control: #7b8b94;
+  --primary: #2dd4bf;
+  --primary-strong: #5eead4;
+  --on-primary: #042f2e;
+  --danger: #fca5a5;
+  --danger-strong: #fecaca;
+  --on-danger: #450a0a;
+
+  --slot-morning: #0d8f82;
+  --slot-breakfast: #c2540f;
+  --slot-lunch: #338ced;
+  --slot-dinner: #e24d8b;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-on-primary: var(--on-primary);
+  --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
+  --color-on-danger: var(--on-danger);
+
+  --font-sans: 'Noto Sans Variable', sans-serif;
+  --font-heading: 'Figtree Variable', sans-serif;
+}
+
+@layer base {
+  html {
+    accent-color: var(--primary);
+    scrollbar-color: var(--control) transparent;
+  }
+
+  body {
+    @apply min-h-dvh bg-canvas font-sans text-base text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-semibold text-balance;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
