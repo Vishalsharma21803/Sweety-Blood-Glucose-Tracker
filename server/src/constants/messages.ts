@@ -22,6 +22,8 @@ export const MESSAGES = {
   passwordRequired: 'Please enter your password.',
   passwordTooShort: 'Password must be at least 8 characters.',
   passwordTooLong: 'Password is too long.',
+  doctorNotFound: 'No doctor account uses this email.',
+  patientNotFound: 'Patient not found.',
   loginFailed: 'Invalid email or password.',
   notLoggedIn: 'Please log in to continue.',
   notAllowed: 'You do not have access to this.',

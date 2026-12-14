@@ -1,16 +1,11 @@
 import { z } from 'zod';
 import { MESSAGES } from '../../constants/messages.ts';
+import { emailSchema } from '../../schemas/email.ts';
 
 const MAX_NAME_LENGTH = 100;
 const MIN_PASSWORD_LENGTH = 8;
 // bcrypt ignores everything after the 72nd byte.
 const MAX_PASSWORD_BYTES = 72;
-
-const email = z
-  .string({ error: MESSAGES.emailInvalid })
-  .trim()
-  .toLowerCase()
-  .pipe(z.email({ error: MESSAGES.emailInvalid }));
 
 export const registerSchema = z.object({
   name: z
@@ -18,7 +13,7 @@ export const registerSchema = z.object({
     .trim()
     .min(1, MESSAGES.nameRequired)
     .max(MAX_NAME_LENGTH, MESSAGES.nameTooLong),
-  email,
+  email: emailSchema,
   password: z
     .string({ error: MESSAGES.passwordRequired })
     .min(MIN_PASSWORD_LENGTH, MESSAGES.passwordTooShort)
@@ -26,7 +21,7 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email,
+  email: emailSchema,
   password: z.string({ error: MESSAGES.passwordRequired }).min(1, MESSAGES.passwordRequired),
 });
 

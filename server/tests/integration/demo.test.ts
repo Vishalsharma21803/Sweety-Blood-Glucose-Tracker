@@ -8,7 +8,7 @@ import { app, clearDatabase, loginAsNewPatient } from '../helpers.ts';
 beforeEach(clearDatabase);
 
 async function readAll() {
-  const users = await pool.query('SELECT id, email, role FROM users ORDER BY id');
+  const users = await pool.query('SELECT id, email, role, doctor_id FROM users ORDER BY id');
   const readings = await pool.query(
     'SELECT user_id, reading_date, slot, value_mg_dl FROM readings ORDER BY 1, 2, 3',
   );
@@ -32,6 +32,7 @@ describe('resetDemoData', () => {
     await resetDemoData();
     const original = await readAll();
     await pool.query('DELETE FROM readings WHERE id % 2 = 0');
+    await pool.query('UPDATE users SET doctor_id = NULL');
     await resetDemoData();
     expect(await readAll()).toEqual(original);
   });

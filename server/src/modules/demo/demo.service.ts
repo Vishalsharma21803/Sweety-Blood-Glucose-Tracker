@@ -19,9 +19,10 @@ export async function resetDemoData(): Promise<void> {
 
   try {
     await client.query('BEGIN');
-    await upsertUser(client, DEMO_DOCTOR, 'doctor', passwordHash);
+    const doctorId = await upsertUser(client, DEMO_DOCTOR, 'doctor', passwordHash);
     const patientId = await upsertUser(client, DEMO_PATIENT, 'patient', passwordHash);
 
+    await client.query('UPDATE users SET doctor_id = $1 WHERE id = $2', [doctorId, patientId]);
     await client.query('DELETE FROM readings WHERE user_id = $1', [patientId]);
     await client.query(
       `INSERT INTO readings (user_id, reading_date, slot, value_mg_dl)
