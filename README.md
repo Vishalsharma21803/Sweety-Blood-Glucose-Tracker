@@ -182,27 +182,6 @@ On the free plan the app sleeps after 15 minutes without visitors, so the first 
 
 ## Notes
 
-### Assumptions
-
-- **"MERN + PostgreSQL":** the brief asks for PostgreSQL, so there is no MongoDB.
-- **Today:** the calendar day in India (`APP_TIMEZONE`) for every user, both for "no future dates" and for reminders.
-- **Monthly report:** the whole month before the selected date, so a date in January shows December of the previous year.
-- **Daily limit:** with 4 slots and one reading per slot, a fifth reading is always a duplicate too. The app checks for a full day first, otherwise the "only 4 readings" message could never appear.
-- **Edits** follow the same rules as new readings, but ignore the reading being edited.
-- **Decimals** such as `120.5` get their own message, "Value must be a whole number."
-- **Doctors** can sign up by themselves, and nobody checks their licence. Every doctor is therefore marked "Not verified", and the app asks for confirmation before a patient shares anything. Only logged-in patients see the doctor list, and it never shows email addresses.
-- **Days in a row** counts days with at least one reading. A row that ended yesterday still counts, because today is not over yet.
-- **Reminders** are written to the `reminder_logs` table and the server log at 21:00 India time. No email is sent.
-- **No medical judgement:** the app never labels a reading as high, low or normal. The target range starts empty, and the app suggests no numbers for it.
-
-### Decisions worth knowing
-
-- A database constraint on user, date and slot backs up the checks in code, so two requests sent at the same moment cannot both save.
-- The login token is in an `httpOnly` cookie, which page scripts cannot read. Logging out removes the cookie, but a copied token would stay valid until it expires after 7 days.
-- Another user's reading returns 404 and not 403, so its existence is not revealed.
-- If Redis is down, reports come straight from PostgreSQL. Reports of users who changed a reading in the meantime are cleared once Redis is back.
-- The reminder job also runs at startup and covers the last 7 days, so days when the app was asleep are still logged.
-
 ### With more time
 
 - Password reset and email verification
