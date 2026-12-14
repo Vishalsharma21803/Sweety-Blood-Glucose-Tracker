@@ -18,7 +18,7 @@ export function buildDemoReadings(today: string, days: number): Omit<Reading, 'i
 
   for (let daysAgo = days - 1; daysAgo >= 0; daysAgo--) {
     SLOTS.forEach((slot, slotIndex) => {
-      const skipped = (daysAgo * 3 + slotIndex * 5) % 11 === 0;
+      const skipped = daysAgo > 0 && (daysAgo * 3 + slotIndex * 5) % 11 === 0;
       const laterToday = daysAgo === 0 && slotIndex > 1;
       if (skipped || laterToday) return;
 
