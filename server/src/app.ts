@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
+import { readingsRoutes } from './modules/readings/readings.routes.ts';
 
 export function createApp() {
   const app = express();
@@ -19,6 +20,7 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/readings', readingsRoutes);
 
   app.use('/api', notFoundHandler);
   app.use(errorHandler);
