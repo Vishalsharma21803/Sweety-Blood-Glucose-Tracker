@@ -48,3 +48,7 @@ export function slotTakenMessage(slot: Slot): string {
   const article = /^[aeiou]/i.test(label) ? 'an' : 'a';
   return `You already have ${article} ${label} reading for this date.`;
 }
+
+export function wholeNumberMessage(label: string, max: number): string {
+  return `${label} must be a whole number between 1 and ${max}.`;
+}

@@ -18,11 +18,15 @@ import type { Reading, ReadingInput } from '../types';
 import { formatDate } from '../utils/dates';
 import { usePageTitle } from '../hooks/usePageTitle';
 
+/** The API refuses higher numbers. */
+const MAX_PAGE = 1_000_000;
+
 export function ReadingsPage() {
   usePageTitle('Readings');
   const today = useToday();
   const [searchParams, setSearchParams] = useSearchParams();
-  const page = Math.max(1, Math.trunc(Number(searchParams.get('page'))) || 1);
+  const wanted = Math.trunc(Number(searchParams.get('page'))) || 1;
+  const page = Math.min(MAX_PAGE, Math.max(1, wanted));
   const readings = useReadings(page);
   const createReading = useCreateReading();
   const [editing, setEditing] = useState<Reading>();

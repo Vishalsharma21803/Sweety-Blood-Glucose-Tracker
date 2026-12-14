@@ -162,7 +162,15 @@ describe('listing readings', () => {
     expect(body.pagination).toEqual({ page: 1, limit: 20, total: 0, totalPages: 0 });
   });
 
-  it.each(['page=0', 'limit=101', 'page=abc'])('rejects ?%s', async (query) => {
-    expect((await asha.get(`/api/readings?${query}`)).status).toBe(400);
+  it.each([
+    ['page=0', 'page', 'Page must be a whole number between 1 and 1000000.'],
+    ['page=abc', 'page', 'Page must be a whole number between 1 and 1000000.'],
+    ['page=1.5', 'page', 'Page must be a whole number between 1 and 1000000.'],
+    ['page=2000000', 'page', 'Page must be a whole number between 1 and 1000000.'],
+    ['limit=101', 'limit', 'Limit must be a whole number between 1 and 100.'],
+  ])('rejects ?%s with a clear message', async (query, field, message) => {
+    const response = await asha.get(`/api/readings?${query}`);
+    expect(response.status).toBe(400);
+    expect(response.body.error.fields).toEqual({ [field]: message });
   });
 });
