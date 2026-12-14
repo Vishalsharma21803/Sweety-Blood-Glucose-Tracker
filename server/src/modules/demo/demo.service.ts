@@ -5,6 +5,7 @@ import type { Role } from '../../constants/roles.ts';
 import { pool } from '../../db/pool.ts';
 import { todayIn } from '../../utils/dates.ts';
 import { hashPassword } from '../auth/auth.service.ts';
+import { clearCachedReports } from '../reports/reports.cache.ts';
 import { buildDemoReadings } from './demo.readings.ts';
 
 /**
@@ -33,6 +34,7 @@ export async function resetDemoData(): Promise<void> {
       ],
     );
     await client.query('COMMIT');
+    await clearCachedReports(patientId);
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;

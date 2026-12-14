@@ -3,6 +3,7 @@ import { MAX_READINGS_PER_DAY, type Slot } from '../../constants/readings.ts';
 import { isUniqueViolation } from '../../db/errors.ts';
 import type { Reading } from '../../types/reading.ts';
 import { AppError } from '../../utils/AppError.ts';
+import { clearCachedReports } from '../reports/reports.cache.ts';
 import * as repository from './readings.repository.ts';
 import type { Pagination, ReadingInput } from './readings.schema.ts';
 
@@ -19,7 +20,9 @@ export async function listReadings(userId: number, pagination: Pagination) {
 
 export async function createReading(userId: number, input: ReadingInput): Promise<Reading> {
   await assertSlotIsFree(userId, input);
-  return withSlotConflict(input.slot, () => repository.insert(userId, input));
+  const reading = await withSlotConflict(input.slot, () => repository.insert(userId, input));
+  await clearCachedReports(userId);
+  return reading;
 }
 
 export async function updateReading(
@@ -31,11 +34,13 @@ export async function updateReading(
   await assertSlotIsFree(userId, input, id);
   const reading = await withSlotConflict(input.slot, () => repository.update(userId, id, input));
   if (!reading) throw readingNotFound();
+  await clearCachedReports(userId);
   return reading;
 }
 
 export async function deleteReading(userId: number, id: number): Promise<void> {
   if (!(await repository.remove(userId, id))) throw readingNotFound();
+  await clearCachedReports(userId);
 }
 
 /**

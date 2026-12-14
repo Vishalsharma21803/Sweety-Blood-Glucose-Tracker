@@ -1,12 +1,21 @@
+import { once } from 'node:events';
 import request from 'supertest';
 import { createApp } from '../src/app.ts';
 import { pool } from '../src/db/pool.ts';
+import { redis } from '../src/redis/client.ts';
 
 export const app = createApp();
 
 export const PASSWORD = 'correct-horse-battery';
 
+/** Resolves once Redis accepts commands. */
+export async function redisReady() {
+  if (redis.status !== 'ready') await once(redis, 'ready');
+}
+
 export async function clearDatabase() {
+  await redisReady();
+  await redis.flushdb();
   await pool.query('TRUNCATE users RESTART IDENTITY CASCADE');
 }
 
