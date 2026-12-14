@@ -6,9 +6,15 @@ import helmet from 'helmet';
 import { env } from './config/env.ts';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
-import { doctorRoutes, myDoctorRoutes } from './modules/doctors/doctors.routes.ts';
+import {
+  doctorListRoutes,
+  doctorRoutes,
+  myDoctorRoutes,
+} from './modules/doctors/doctors.routes.ts';
 import { readingsRoutes } from './modules/readings/readings.routes.ts';
 import { reportsRoutes } from './modules/reports/reports.routes.ts';
+import { targetRoutes } from './modules/target/target.routes.ts';
+import { todayRoutes } from './modules/today/today.routes.ts';
 
 /** Built by `npm run build`. Missing in development, where Vite serves the client. */
 const CLIENT_DIR = path.resolve(import.meta.dirname, '../../client/dist');
@@ -38,6 +44,9 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/readings', readingsRoutes);
   app.use('/api/reports', reportsRoutes);
+  app.use('/api/today', todayRoutes);
+  app.use('/api/my-target', targetRoutes);
+  app.use('/api/doctors', doctorListRoutes);
   app.use('/api/my-doctor', myDoctorRoutes);
   app.use('/api/doctor', doctorRoutes);
 

@@ -5,6 +5,12 @@ import { createReportRoutes } from '../reports/reports.routes.ts';
 import * as controller from './doctors.controller.ts';
 import { getPatient } from './doctors.service.ts';
 
+/** Patients looking for their doctor. */
+export const doctorListRoutes = Router();
+
+doctorListRoutes.use(requireAuth, requireRole('patient'));
+doctorListRoutes.get('/', controller.listDoctors);
+
 /** A patient choosing who can see their reports. */
 export const myDoctorRoutes = Router();
 

@@ -1,20 +1,22 @@
 import type { Request, Response } from 'express';
-import { z } from 'zod';
 import { getUser } from '../../middleware/requireAuth.ts';
-import { emailSchema } from '../../schemas/email.ts';
 import { parseId } from '../../schemas/id.ts';
+import { findTarget } from '../target/target.repository.ts';
 import * as repository from './doctors.repository.ts';
+import { doctorSearchSchema } from './doctors.schema.ts';
 import * as service from './doctors.service.ts';
 
-const linkDoctorSchema = z.object({ email: emailSchema });
+export async function listDoctors(req: Request, res: Response) {
+  res.json(await service.searchDoctors(doctorSearchSchema.parse(req.query)));
+}
 
 export async function showMyDoctor(req: Request, res: Response) {
   res.json({ doctor: (await repository.findDoctorOf(getUser(req).id)) ?? null });
 }
 
 export async function linkMyDoctor(req: Request, res: Response) {
-  const { email } = linkDoctorSchema.parse(req.body ?? {});
-  res.json({ doctor: await service.linkDoctor(getUser(req).id, email) });
+  const doctorId = parseId(req.body?.doctorId);
+  res.json({ doctor: await service.linkDoctor(getUser(req).id, doctorId) });
 }
 
 export async function unlinkMyDoctor(req: Request, res: Response) {
@@ -23,9 +25,10 @@ export async function unlinkMyDoctor(req: Request, res: Response) {
 }
 
 export async function listPatients(req: Request, res: Response) {
-  res.json({ patients: await repository.findPatientsOf(getUser(req).id) });
+  res.json({ patients: await service.listPatients(getUser(req).id) });
 }
 
 export async function showPatient(req: Request, res: Response) {
-  res.json({ patient: await service.getPatient(getUser(req).id, parseId(req.params.patientId)) });
+  const patient = await service.getPatient(getUser(req).id, parseId(req.params.patientId));
+  res.json({ patient, target: await findTarget(patient.id) });
 }

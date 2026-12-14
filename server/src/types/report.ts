@@ -15,6 +15,14 @@ export interface Report extends ReportSummary {
   readings?: Reading[];
 }
 
+/** One day of a short trend. */
+export interface DayAverage {
+  date: string;
+  count: number;
+  /** Null when there are no readings on this day. */
+  average: number | null;
+}
+
 export interface ChartData {
   from: string;
   to: string;
