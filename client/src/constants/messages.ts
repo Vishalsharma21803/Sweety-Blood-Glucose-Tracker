@@ -7,6 +7,7 @@ export const MESSAGES = {
   valueRange: `Value must be between ${MIN_GLUCOSE} and ${MAX_GLUCOSE} ${UNIT}.`,
   dateInvalid: 'Please enter a valid date.',
   dateFuture: 'Date cannot be in the future.',
+  targetOrder: 'The upper number must be higher than the lower one.',
   offline: 'Could not reach the server. Check your connection and try again.',
   unexpected: 'Something went wrong. Please try again.',
 } as const;

@@ -25,9 +25,16 @@ export interface Reading {
 
 export type ReadingInput = Omit<Reading, 'id'>;
 
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
 export interface ReadingsPage {
   readings: Reading[];
-  pagination: { page: number; limit: number; total: number; totalPages: number };
+  pagination: Pagination;
 }
 
 export type ReportType = 'daily' | 'month-to-date' | 'monthly';
@@ -49,9 +56,38 @@ export interface ChartData {
   readings: Reading[];
 }
 
+/** One day of a short trend. */
+export interface DayAverage {
+  date: string;
+  count: number;
+  average: number | null;
+}
+
+export interface Today {
+  date: string;
+  readings: Reading[];
+  /** The last 7 days, oldest first. */
+  week: DayAverage[];
+  daysInARow: number;
+}
+
+/** The range a patient wants to see on their chart, in mg/dl. */
+export interface Target {
+  low: number;
+  high: number;
+}
+
 export interface Doctor {
+  id: number;
   name: string;
-  email: string;
+  specialty: string | null;
+  clinic: string | null;
+  isDemo: boolean;
+}
+
+export interface DoctorsPage {
+  doctors: Doctor[];
+  pagination: Pagination;
 }
 
 export interface Patient {
@@ -59,4 +95,9 @@ export interface Patient {
   name: string;
   email: string;
   lastReadingDate: string | null;
+}
+
+export interface PatientListItem extends Patient {
+  /** The last 7 days. The last one is today. */
+  week: DayAverage[];
 }

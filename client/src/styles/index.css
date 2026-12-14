@@ -12,6 +12,7 @@
   --control: #64748b;
   --primary: #0f766e;
   --primary-strong: #115e59;
+  --focus: var(--primary);
   --on-primary: #ffffff;
   --danger: #b91c1c;
   --danger-strong: #991b1b;
@@ -22,6 +23,18 @@
   --slot-breakfast: #ea580c;
   --slot-lunch: #1d4ed8;
   --slot-dinner: #9d174d;
+
+  /* The day scene: one solid sky for each time of day. */
+  --dawn: #ffd78a;
+  --dawn-hill: #f2b45a;
+  --day: #bfe5de;
+  --day-hill: #8fcfc4;
+  --noon: #3aa398;
+  --noon-hill: #23857b;
+  --noon-deep: #14685f;
+  --night: #16213d;
+  --night-hill: #22315a;
+  --table: #0f172a;
 }
 
 :root[data-theme='dark'] {
@@ -43,6 +56,17 @@
   --slot-breakfast: #c2540f;
   --slot-lunch: #338ced;
   --slot-dinner: #e24d8b;
+
+  --dawn: #c98a35;
+  --dawn-hill: #a66c22;
+  --day: #5d9f96;
+  --day-hill: #447f77;
+  --noon: #1f7069;
+  --noon-hill: #17564f;
+  --noon-deep: #14534c;
+  --night: #111a33;
+  --night-hill: #1d2a4f;
+  --table: #26343a;
 }
 
 @theme inline {
@@ -58,13 +82,35 @@
   --color-danger: var(--danger);
   --color-danger-strong: var(--danger-strong);
   --color-on-danger: var(--on-danger);
+  --color-dawn: var(--dawn);
+  --color-day: var(--day);
+  --color-noon: var(--noon);
+  --color-noon-deep: var(--noon-deep);
+  --color-night: var(--night);
+  --color-night-hill: var(--night-hill);
+  /* Text on the coloured areas. The same in both themes. */
+  --color-on-light: #0f172a;
+  --color-on-dark: #ffffff;
+  --color-on-dark-muted: #c8d3e6;
+
+  /* Motion. Leaving is faster than arriving, and nothing bounces. */
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
 
   --font-sans: 'Noto Sans Variable', sans-serif;
   --font-heading: 'Figtree Variable', sans-serif;
 }
 
 @layer base {
+  /* Everything is sized in rem, so very wide screens get a larger page, not a small one in the middle. */
   html {
+    @media (min-width: 1800px) {
+      font-size: 112.5%;
+    }
+
+    @media (min-width: 2400px) {
+      font-size: 137.5%;
+    }
+
     accent-color: var(--primary);
     scrollbar-color: var(--control) transparent;
   }
@@ -98,16 +144,77 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
 
+  /* The usual colour is hard to see on the dark areas. */
+  [data-tone='dark'] {
+    --focus: #ffffff;
+  }
+
+  dialog::backdrop {
+    animation: fade-in 220ms ease-out;
+  }
+
+  /* No travel and no drawing. Changes of colour and short fades still confirm what happened. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
-      animation: none !important;
-      transition: none !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-property: color, background-color, border-color, opacity !important;
+      scroll-behavior: auto !important;
     }
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Small movements in the pictures. Each plays briefly when its time of day is selected. */
+.scene-steam {
+  opacity: 0;
+}
+
+.scene-active .scene-hand {
+  animation: scene-hand 900ms var(--ease-arrive);
+}
+
+.scene-active .scene-steam {
+  animation: scene-steam 1.8s ease-out 250ms 2;
+}
+
+.scene-active .scene-flame {
+  animation: scene-flame 600ms ease-in-out 4;
+}
+
+@keyframes scene-hand {
+  from {
+    transform: rotate(-120deg);
+  }
+}
+
+@keyframes scene-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes scene-flame {
+  50% {
+    transform: scale(0.88, 1.1);
   }
 }

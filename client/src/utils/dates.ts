@@ -34,3 +34,20 @@ export function formatWeekday(date: string): string {
     new Date(`${date}T00:00:00Z`),
   );
 }
+
+export function addDays(date: string, days: number): string {
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
+
+export function endOfPreviousMonth(date: string): string {
+  return addDays(`${date.slice(0, 7)}-01`, -1);
+}
+
+/** The hour of the day, 0 to 23, in the given timezone. */
+export function hourIn(timeZone: string, now: Date = new Date()): number {
+  return Number(
+    new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', hourCycle: 'h23' }).format(now),
+  );
+}
