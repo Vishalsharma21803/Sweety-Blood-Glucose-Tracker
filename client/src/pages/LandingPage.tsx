@@ -53,7 +53,7 @@ export function LandingPage() {
 
         <DayDemo />
 
-        <section id="how-it-works" className="bg-dawn text-on-light">
+        <section id="how-it-works">
           <div className={SECTION}>
             <h2 className={HEADING}>Write it down once, use it all month</h2>
             <HowItWorks />

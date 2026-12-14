@@ -26,7 +26,7 @@ A web app where a diabetes patient records up to 4 blood glucose readings a day 
 
 **Beyond the brief**
 
-- A start page with an example day: drag a point or type a number and the figures follow
+- A start page with an example day that plays by itself: drag a point and the figures follow
 - A Today page with the four times of day, the last 7 days and the number of days in a row
 - Doctors can sign up, and patients find them in a searchable list
 - A target range that patients set themselves and see on their chart

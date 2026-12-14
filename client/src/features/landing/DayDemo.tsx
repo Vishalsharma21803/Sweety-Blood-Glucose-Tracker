@@ -1,119 +1,85 @@
-import { useId, useState } from 'react';
-import { Figure } from '../../components/ui/Figure';
+import { MoveVertical, Pause, Play } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { SLOT_LABELS, SLOTS, UNIT } from '../../constants/readings';
 import { summarise } from '../../utils/summarise';
-import { getValueError } from '../../utils/validateReading';
 import { DayStage } from '../scene/DayStage';
+import { EXAMPLE_SCALE } from '../scene/stageGeometry';
+import { useDayStory } from './useDayStory';
 
-const EXAMPLE_DAY = ['98', '142', '156', '121'];
+const EXAMPLE_DAY = [98, 142, 156, 121];
 
-/** An example day that visitors can change. Nothing is sent or saved. */
+/** An example day that plays by itself until a visitor takes over. Nothing is sent or saved. */
 export function DayDemo() {
-  const id = useId();
-  const [texts, setTexts] = useState(EXAMPLE_DAY);
-  // The last valid numbers. A half-typed one does not move the line.
-  const [values, setValues] = useState<(number | null)[]>(EXAMPLE_DAY.map(Number));
-  const [active, setActive] = useState(0);
-  const [errors, setErrors] = useState<(string | undefined)[]>([]);
+  const ref = useRef<HTMLElement>(null);
+  const story = useDayStory(ref);
+  const [values, setValues] = useState(EXAMPLE_DAY);
+  const [chosen, setChosen] = useState(0);
+  const active = story.isPlaying ? story.slotIndex : chosen;
+  const figures = summarise(values)!;
 
-  const recorded = values.filter((value) => value !== null);
-  const figures = summarise(recorded);
-  const error = errors.find(Boolean);
-
-  function setValue(index: number, value: number | null) {
-    setValues((previous) => previous.with(index, value));
+  function handleActivate(index: number) {
+    story.pause();
+    setChosen(index);
   }
 
-  function setError(index: number, message: string | undefined) {
-    setErrors((previous) => SLOTS.map((_, i) => (i === index ? message : previous[i])));
+  function handlePlayPause() {
+    if (story.isPlaying) handleActivate(active);
+    else story.play();
   }
 
-  function handleType(index: number, text: string) {
-    setTexts(texts.with(index, text));
-    if (text.trim() === '') {
-      setValue(index, null);
-      setError(index, undefined);
-    } else if (!getValueError(text)) {
-      setValue(index, Number(text));
-      setError(index, undefined);
-    }
-  }
-
-  function handleBlur(index: number) {
-    const text = texts[index]!;
-    if (text.trim() !== '') setError(index, getValueError(text));
-  }
-
-  function handleDrag(index: number, value: number) {
-    setValue(index, value);
-    setTexts((previous) => previous.with(index, String(value)));
-    setError(index, undefined);
-  }
+  const PlayPauseIcon = story.isPlaying ? Pause : Play;
 
   return (
-    <section aria-label="Example day">
-      <DayStage
-        intro
-        values={values}
-        active={active}
-        onActivate={setActive}
-        onDrag={handleDrag}
-        className="h-82 sm:h-[clamp(20.5rem,calc(100svh-31.25rem),35rem)]"
-      />
-
-      <div className="border-t-10 border-[var(--table)]">
-        <div className="grid grid-cols-4 divide-x divide-line">
-          {SLOTS.map((slot, index) => (
-            <div
-              key={slot}
-              className={`flex flex-col items-center justify-between gap-1.5 px-1 py-3 transition-colors duration-200 lg:flex-row lg:justify-center lg:gap-4 lg:px-4 lg:py-4 ${
-                index === active ? 'bg-surface' : ''
-              }`}
+    <section ref={ref} aria-label="Example day">
+      <div className="relative">
+        <DayStage
+          values={values}
+          active={active}
+          scale={EXAMPLE_SCALE}
+          story={story.isPlaying ? { isMoonset: story.isMoonset } : undefined}
+          figures={story.showsFigures ? figures : undefined}
+          onActivate={handleActivate}
+          onChange={(index, value) => setValues((previous) => previous.with(index, value))}
+          className="h-88 sm:h-[clamp(22rem,calc(100svh-26rem),38rem)]"
+        />
+        {/* Centred, so it stays between the points when they are dragged to the top. */}
+        <div className="pointer-events-none absolute inset-x-0 top-3 flex min-h-11 items-center justify-center gap-2 sm:top-4">
+          {values === EXAMPLE_DAY && (
+            <p className="flex items-center gap-1.5 rounded-full bg-white py-1.5 pr-3.5 pl-2.5 text-sm font-medium text-on-light">
+              <MoveVertical aria-hidden className="size-4" />
+              Example day. Drag any point.
+            </p>
+          )}
+          {story.canPlay && (
+            <button
+              type="button"
+              aria-label={story.isPlaying ? 'Pause the animation' : 'Play the animation'}
+              onClick={handlePlayPause}
+              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-white text-on-light"
             >
-              <label
-                htmlFor={`${id}-${slot}`}
-                className="text-center font-heading text-[0.8125rem] leading-tight font-semibold lg:text-base"
-              >
-                {SLOT_LABELS[slot]}
-              </label>
-              <span className="flex flex-col items-center gap-1 text-xs text-muted lg:flex-row lg:gap-2 lg:text-sm">
-                <input
-                  id={`${id}-${slot}`}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  value={texts[index]}
-                  onFocus={() => setActive(index)}
-                  onChange={(event) => handleType(index, event.target.value)}
-                  onBlur={() => handleBlur(index)}
-                  aria-invalid={Boolean(errors[index])}
-                  aria-describedby={errors[index] ? `${id}-error` : undefined}
-                  className="h-11 w-17 rounded-md border border-control bg-canvas text-center font-heading text-lg font-bold text-ink tabular-nums aria-invalid:border-2 aria-invalid:border-danger"
-                />
-                {UNIT}
-              </span>
-            </div>
-          ))}
+              <PlayPauseIcon aria-hidden className="size-4.5 fill-current" strokeWidth={1.5} />
+            </button>
+          )}
         </div>
-        <p
-          id={`${id}-error`}
-          role="alert"
-          className="px-4 pb-3 text-center font-medium text-danger empty:hidden"
-        >
-          {error}
-        </p>
       </div>
 
-      <div className="bg-night text-on-dark">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-4 px-4 py-5 sm:px-6 sm:py-7">
-          <dl className="grid grid-cols-2 gap-x-10 gap-y-3 sm:flex">
-            <Figure label="Highest" value={figures?.highest} />
-            <Figure label="Lowest" value={figures?.lowest} />
-            <Figure label="Average" value={figures?.average} decimals={1} />
-            <Figure label="Readings" value={recorded.length} />
-          </dl>
-          <p className="text-on-dark-muted">Example day. Drag a point or type your own number.</p>
-        </div>
-      </div>
+      <ul aria-hidden className="grid grid-cols-4 bg-[var(--table)] py-3.5 sm:py-4">
+        {SLOTS.map((slot, index) => (
+          <li
+            key={slot}
+            className={`px-1 text-center font-heading text-[0.8125rem] leading-tight font-semibold transition-colors duration-220 sm:text-base ${
+              index === active ? 'text-on-dark' : 'text-on-dark-muted/75'
+            }`}
+          >
+            {SLOT_LABELS[slot]}
+          </li>
+        ))}
+      </ul>
+
+      <p className="sr-only">
+        Highest {figures.highest}, lowest {figures.lowest}, average {figures.average.toFixed(1)}{' '}
+        {UNIT}.
+      </p>
     </section>
   );
 }
