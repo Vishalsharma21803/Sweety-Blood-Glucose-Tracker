@@ -30,8 +30,14 @@ export function PatientPage() {
       )}
       {patient.data && (
         <>
-          <h1 className="mb-6 text-3xl">Reports for {patient.data.patient.name}</h1>
-          <ReportsView basePath={patientReportsPath(patient.data.patient.id)} today={today} />
+          <h1 className="mb-6 text-3xl font-extrabold tracking-tight wrap-anywhere sm:text-4xl">
+            Reports for {patient.data.patient.name}
+          </h1>
+          <ReportsView
+            basePath={patientReportsPath(patient.data.patient.id)}
+            today={today}
+            target={patient.data.target}
+          />
         </>
       )}
     </>

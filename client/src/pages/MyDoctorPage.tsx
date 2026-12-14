@@ -1,49 +1,43 @@
-import { getErrorMessage } from '../api/client';
-import { Alert } from '../components/ui/Alert';
+import { useState } from 'react';
 import { Button } from '../components/ui/Button';
 import { LoadError } from '../components/ui/LoadError';
 import { Skeleton } from '../components/ui/Skeleton';
-import { LinkDoctorForm } from '../features/doctor/LinkDoctorForm';
-import { useMyDoctor, useUnlinkDoctor } from '../features/doctor/queries';
+import { ConnectedDoctor } from '../features/doctor/ConnectedDoctor';
+import { DoctorSearch } from '../features/doctor/DoctorSearch';
+import { useMyDoctor } from '../features/doctor/queries';
 import { usePageTitle } from '../hooks/usePageTitle';
 
 export function MyDoctorPage() {
   usePageTitle('My doctor');
   const myDoctor = useMyDoctor();
-  const unlinkDoctor = useUnlinkDoctor();
-  const doctor = myDoctor.data?.doctor;
+  const [isChanging, setIsChanging] = useState(false);
+  const doctor = myDoctor.data?.doctor ?? undefined;
 
   return (
-    <div className="max-w-prose">
-      <h1 className="text-3xl">My doctor</h1>
-      <p className="mt-2 mb-8 text-muted">
+    <>
+      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">My doctor</h1>
+      <p className="mt-2 mb-8 max-w-prose text-muted">
         Share your reports with one doctor. They can see your readings and reports but cannot change
         them. You can stop sharing at any time.
       </p>
 
-      {myDoctor.isPending && <Skeleton className="h-32" />}
+      {myDoctor.isPending && <Skeleton className="h-96" />}
       {myDoctor.isError && (
         <LoadError error={myDoctor.error} onRetry={() => void myDoctor.refetch()} />
       )}
-      {myDoctor.data && !doctor && <LinkDoctorForm />}
-      {doctor && (
-        <section className="border-y border-line py-5">
-          <h2 className="text-lg">Sharing with {doctor.name}</h2>
-          <p className="mb-5 wrap-anywhere text-muted">{doctor.email}</p>
-          {unlinkDoctor.isError && (
-            <div className="mb-4">
-              <Alert>{getErrorMessage(unlinkDoctor.error)}</Alert>
-            </div>
+      {myDoctor.data && (
+        <div className="space-y-8">
+          {doctor && <ConnectedDoctor key={doctor.id} doctor={doctor} />}
+          {doctor && !isChanging && (
+            <Button variant="secondary" onClick={() => setIsChanging(true)}>
+              Choose another doctor
+            </Button>
           )}
-          <Button
-            variant="secondary"
-            disabled={unlinkDoctor.isPending}
-            onClick={() => unlinkDoctor.mutate()}
-          >
-            {unlinkDoctor.isPending ? 'Stopping…' : 'Stop sharing'}
-          </Button>
-        </section>
+          {(!doctor || isChanging) && (
+            <DoctorSearch currentDoctor={doctor} onShared={() => setIsChanging(false)} />
+          )}
+        </div>
       )}
-    </div>
+    </>
   );
 }
