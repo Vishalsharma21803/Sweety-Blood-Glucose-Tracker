@@ -45,6 +45,7 @@ describe('register', () => {
 
   it.each([
     ['name', { name: '  ' }, 'Please enter your name.'],
+    ['name', { name: 'a\0b' }, 'Name contains a character that is not allowed.'],
     ['email', { email: 'not-an-email' }, 'Please enter a valid email address.'],
     ['password', { password: 'short' }, 'Password must be at least 8 characters.'],
     ['password', { password: 'x'.repeat(73) }, 'Password is too long.'],

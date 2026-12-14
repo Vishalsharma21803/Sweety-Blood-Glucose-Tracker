@@ -12,4 +12,6 @@ export const SLOT_LABELS: Record<Slot, string> = {
 
 export const MIN_GLUCOSE = 40;
 export const MAX_GLUCOSE = 600;
+/** Older dates are typing mistakes. */
+export const MIN_DATE = '1900-01-01';
 export const MAX_READINGS_PER_DAY = 4;

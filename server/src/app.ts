@@ -16,8 +16,9 @@ const CLIENT_DIR = path.resolve(import.meta.dirname, '../../client/dist');
 export function createApp() {
   const app = express();
 
-  // The host's proxy sits in front of the app, so use the visitor's address it reports.
-  app.set('trust proxy', 1);
+  // HTTPS ends at the host's proxy, so there the visitor's address comes from its header.
+  // Without a proxy, visitors could fake that header to get around the rate limit.
+  app.set('trust proxy', env.COOKIE_SECURE ? 1 : false);
   app.use(
     helmet({
       contentSecurityPolicy: {

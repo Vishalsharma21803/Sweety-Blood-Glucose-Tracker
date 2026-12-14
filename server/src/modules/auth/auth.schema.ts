@@ -12,7 +12,9 @@ export const registerSchema = z.object({
     .string({ error: MESSAGES.nameRequired })
     .trim()
     .min(1, MESSAGES.nameRequired)
-    .max(MAX_NAME_LENGTH, MESSAGES.nameTooLong),
+    .max(MAX_NAME_LENGTH, MESSAGES.nameTooLong)
+    // PostgreSQL cannot store this character in text.
+    .refine((value) => !value.includes('\0'), MESSAGES.nameInvalid),
   email: emailSchema,
   password: z
     .string({ error: MESSAGES.passwordRequired })

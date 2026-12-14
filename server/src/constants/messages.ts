@@ -16,6 +16,7 @@ export const MESSAGES = {
   slotInvalid: 'Please choose a time slot.',
   readingNotFound: 'Reading not found.',
   nameRequired: 'Please enter your name.',
+  nameInvalid: 'Name contains a character that is not allowed.',
   nameTooLong: 'Name must be 100 characters or fewer.',
   emailInvalid: 'Please enter a valid email address.',
   emailTaken: 'An account with this email already exists.',

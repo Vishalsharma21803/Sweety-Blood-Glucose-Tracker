@@ -62,7 +62,7 @@ PostgreSQL uses port **5433** on your machine, so it does not clash with one you
 npm run dev
 ```
 
-This starts both. Open http://localhost:5173. To run them separately, use `npm run dev -w server` and `npm run dev -w client`.
+This starts both. Open http://localhost:5173. If the app from the Docker quick start is still running, stop it first with `docker compose stop app`, because both use port 3000. To run them separately, use `npm run dev -w server` and `npm run dev -w client`.
 
 ### 4. Run the tests
 
@@ -82,6 +82,8 @@ Created by `npm run db:seed`. The login page also has a button for each.
 | ------- | ------------------------- | ----------------- |
 | Patient | `patient@demo.sweety.app` | `demo-sweety-123` |
 | Doctor  | `doctor@demo.sweety.app`  | `demo-sweety-123` |
+
+These logins are public, so use them for sample data only. Anyone who shares reports with the demo doctor makes them visible to every visitor.
 
 Running the seed again puts both accounts back to their starting state and does not touch other accounts.
 

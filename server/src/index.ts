@@ -14,7 +14,11 @@ const server = createApp().listen(env.PORT, (error) => {
   console.log(`Sweety API listening on port ${env.PORT}`);
 });
 
+const SHUTDOWN_LIMIT_MS = 5000;
+
 function shutDown() {
+  // Closing can wait forever for a service that is unreachable.
+  setTimeout(() => process.exit(1), SHUTDOWN_LIMIT_MS).unref();
   server.close(async () => {
     await stopReminders();
     redis.disconnect();

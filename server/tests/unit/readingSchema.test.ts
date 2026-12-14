@@ -42,9 +42,12 @@ describe('reading date', () => {
     expect(firstError({ date: '2026-10-16' })).toBe('Date cannot be in the future.');
   });
 
-  it.each(['2026-02-30', 'yesterday', undefined])('rejects %s as not a real date', (date) => {
-    expect(firstError({ date })).toBe('Please enter a valid date.');
-  });
+  it.each(['2026-02-30', 'yesterday', '0000-01-01', '1899-12-31', undefined])(
+    'rejects %s as not a real date',
+    (date) => {
+      expect(firstError({ date })).toBe('Please enter a valid date.');
+    },
+  );
 });
 
 it('rejects an unknown slot', () => {

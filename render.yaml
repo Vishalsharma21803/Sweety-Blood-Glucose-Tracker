@@ -35,6 +35,6 @@ services:
     region: singapore
     # BullMQ needs noeviction, otherwise Redis could drop queued jobs.
     maxmemoryPolicy: noeviction
-    persistenceMode: off # Not available on the free plan
+    persistenceMode: 'off' # Not available on the free plan
     # No entries: only services on Render can connect.
     ipAllowList: []
