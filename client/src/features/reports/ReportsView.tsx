@@ -156,7 +156,7 @@ function ChartSection({
       {chart.isError && <LoadError error={chart.error} onRetry={() => void chart.refetch()} />}
       {chart.data?.readings.length === 0 && (
         <EmptyState picture={<SlotTile slot="after_breakfast" />} title="Nothing to draw yet">
-          The chart appears once this month has a reading.
+          The chart appears once there is a reading in this period.
         </EmptyState>
       )}
       {chart.data && chart.data.readings.length > 0 && (
